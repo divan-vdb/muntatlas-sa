@@ -9,3 +9,6 @@ This first catalogue is a type-level seed with historical search windows, not an
  
 ## Test locally
 Use a local static server, e.g. `python3 -m http.server 8000`. Run `node test.js` for unit tests.
+
+## Issue-level mintages and selling
+`research.js` holds attributed production counts keyed by coin type and exact year. Each row states its production/finish scope; proofs included in totals are never added again. Missing data is unknown, not zero. Do not conflate a calendar-year production figure with the surviving population or the number still in circulation. Selling suggestions are selected by coin class and existing indicative price, not sponsored. Verify eligibility, current commission, payment and postage directly with each channel (reviewed December 2026).

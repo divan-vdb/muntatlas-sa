@@ -258,3 +258,31 @@ footer{background:var(--green-deep);color:#c9d2cb}
   .stats{align-items:start}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Issue-year research and seller directory */
+.research-section{margin:24px 0;border-top:1px solid var(--line);padding-top:19px;min-width:0}
+.research-section h3{font-size:22px;margin:0 0 9px;letter-spacing:-.04em}
+.research-year{color:var(--muted);font-size:13px;margin:0 0 10px}
+.mintage-counts{margin:0}
+.mintage-counts>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mintage-counts dt{font-size:14px;line-height:1.38;min-width:0}
+.mintage-counts dd{margin:0;color:var(--green-deep);font-weight:700;font-size:clamp(19px,4vw,25px);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.research-note,.research-source{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0}
+.sale-note{font-size:15px;line-height:1.55;margin:0 0 10px}
+.seller-list{border-top:1px solid var(--line);margin:14px 0}
+.seller{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.seller h4{margin:3px 0;font-size:17px;line-height:1.25;letter-spacing:-.025em}
+.seller p{margin:4px 0;color:var(--muted);line-height:1.45;font-size:13px}
+.seller .seller-kind{color:var(--red);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.seller-links{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.seller-links a{font-size:13px;font-weight:700;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:5px}
+.seller-links .fee-link{font-weight:400;color:var(--muted)}
+@media(max-width:550px){
+ .research-section{margin:19px 0;padding-top:16px}
+ .research-section h3{font-size:21px}
+ .mintage-counts>div{gap:10px;padding:11px 0}
+ .mintage-counts dd{font-size:20px}
+ .seller{grid-template-columns:1fr;gap:3px;padding:12px 0}
+ .seller-links{flex-direction:row;flex-wrap:wrap;align-items:center;gap:18px}
+ .seller-links a{min-height:44px}
+}
