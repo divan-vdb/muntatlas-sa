@@ -1,16 +1,86 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112d29"><meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence."><title>MuntAtlas SA — South African Coin Evaluator</title><link rel="stylesheet" href="style.css"><script defer src="catalogue.js"></script><script defer src="engine.js"></script><script defer src="app.js"></script></head>
-<body><header><div class="bar"><a class="brand" href="#scan"><span class="brandmark">M</span><span>MUNTATLAS <small>SA</small></span></a><nav aria-label="Main navigation"><button data-page="scan" class="active">Identify</button><button data-page="catalogue">Catalogue</button><button data-page="collection">My collection</button><button data-page="about">About</button></nav></div></header>
-<main><section id="scan" class="page"><div class="hero"><div><p class="eyebrow">SOUTH AFRICAN NUMISMATICS</p><h1>Discover what your<br>coins are worth.</h1><p>Photograph, identify and research coins spanning our history, from early colonial currency to the modern rand.</p><button class="primary" id="start">Identify a coin</button></div><div class="hero-art" aria-hidden="true"><div class="coin coin-a"><span>✦ SOUTH AFRICA ✦</span><strong>R</strong><small>NUMISMATICS</small></div><div class="coin coin-b"><span>✦ MUNTATLAS ✦</span><strong>1652</strong><small>TO 2026</small></div></div></div>
-<div class="stats"><div><b id="count">—</b><span>Reference type families</span></div><div><b>1652–2026</b><span>Historical scope</span></div><div><b>Free</b><span>No account or upload service</span></div></div>
-<div class="panel" id="scanner"><div class="section-head"><div><h2>Coin identification</h2><p>Add clear, well-lit photos. The browser reads dates and inscriptions; you confirm the exact match.</p></div><span class="tag">On-device OCR</span></div>
-<div class="photos"><label class="photo" id="frontbox"><input type="file" id="front" accept="image/*"><span class="camera">⊕</span><b>Obverse (front)</b><span>Choose photo</span><img alt="Front coin preview" hidden></label><label class="photo" id="backbox"><input type="file" id="back" accept="image/*"><span class="camera">⊕</span><b>Reverse (back)</b><span>Choose photo</span><img alt="Back coin preview" hidden></label></div>
-<div class="actions"><button class="primary" id="ocr">Read coin photographs</button><button class="secondary" id="clearphotos">Clear photos</button><span role="status" id="scanstate"></span></div><progress id="progress" max="1" hidden></progress>
-<label>Detected or known inscriptions<textarea id="inscription" placeholder="e.g. Z.A.R. 1898 1 PENNY"></textarea></label>
-<div class="fields"><label>Mint year (if visible)<input id="year" type="number" min="1652" max="2026" placeholder="e.g. 1898"></label><label>Denomination (optional)<input id="denom" placeholder="e.g. 1 penny or 5 rand"></label><label>Era (optional)<select id="era"><option value="">Any period</option></select></label></div>
-<button class="primary" id="match">Find matching coins</button><div id="matches" aria-live="polite"></div>
-<p class="muted small">Recognition is assistive, not a visual authentication or grade certificate. Worn lettering may be difficult to read. Photos remain in the browser; OCR libraries/models load from public CDNs.</p></div></section>
-<section id="catalogue" class="page" hidden><div class="page-title"><p class="eyebrow">RESEARCH THE COLLECTION</p><h1>Coin catalogue</h1><p>Type-level reference entries, not a complete annual issue census. Filter by era or visible details.</p></div><div class="panel filter"><label>Search type, inscription or design<input id="search" placeholder="Kruger, tickey, whale…"></label><label>Era<select id="filterera"><option value="">All eras</option></select></label><label>Year<input type="number" id="filteryear" min="1652" max="2026" placeholder="Any year"></label></div><div id="catalogueCount" class="muted"></div><div class="cards" id="catalogueCards"></div></section>
-<section id="collection" class="page" hidden><div class="page-title"><p class="eyebrow">YOUR NUMISMATIC RECORD</p><h1>My collection</h1><p>Saved only on this browser. Export your records to keep a backup.</p></div><div class="stats"><div><b id="collectionCount">0</b><span>Coins recorded</span></div><div><b id="collectionValue">—</b><span>Sum of your entered estimates</span></div></div><div class="actions"><button class="primary" id="export">Export CSV</button></div><div id="collectionCards" class="cards"></div></section>
-<section id="about" class="page" hidden><div class="page-title"><p class="eyebrow">TRANSPARENT RESEARCH</p><h1>About MuntAtlas SA</h1><p>Independent public-interest numismatic research. No paid API, account or personal-data collection.</p></div><div class="panel"><h2>What is verified?</h2><p>Catalogue entries describe coin families with research windows; specific issue years, mintage, varieties, and proof versus circulation need independent confirmation. This is a growing seed catalogue, not complete coverage of every coin or annual issue through 2026.</p><h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p><h2>Photo assistance</h2><p>Open-source Tesseract OCR reads lettering on the device. Images aren't uploaded to a recognition server. This version cannot reliably recognise portrait or relief alone or certify authenticity and condition. Consult a qualified numismatist for important sales.</p><h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0).</p></div></section>
-</main><dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
-<footer><div>MUNTATLAS SA <span>Independent coin reference · v0.1</span></div><p>Research tool only. Values are not certified appraisals.</p></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142e28">
+<meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
+<title>MuntAtlas SA — South African Coin Evaluator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="catalogue.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#scan" aria-label="MuntAtlas South Africa home"><span class="brandmark" aria-hidden="true">M<span>.</span></span><span class="brand-name">muntatlas<span class="brand-country">SA</span></span></a>
+    <nav aria-label="Main navigation"><button data-page="scan" class="active">Identify</button><button data-page="catalogue">Catalogue</button><button data-page="collection">My collection</button><button data-page="about">About</button></nav>
+  </div>
+</header>
+<main>
+<section id="scan" class="page">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">South African coin reference</p>
+      <h1>Identify your<br>coins.</h1>
+      <p class="hero-description">Identify your coins, explore their history and discover evidence of their value.</p>
+      <button class="primary" id="start">Identify a coin</button>
+    </div>
+    <figure class="specimen">
+      <div class="specimen-image"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png/1024px-5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" alt="Obverse and reverse of the 1952 South African five shillings Cape Town anniversary coin" width="1024" height="510" onerror="this.hidden=true;this.closest('.specimen').classList.add('no-photo')"></div>
+      <figcaption><span>Five shillings · 1952</span><a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Photograph: Windrain / CC0</a></figcaption>
+    </figure>
+  </div>
+  <div class="scope-line"><span><strong id="count">—</strong> reference type families</span><span class="scope-range">1652 — 2026 <small>Historical scope</small></span><span class="scope-free">Free to use · No account required</span></div>
+  <div class="panel scan-panel" id="scanner">
+    <div class="section-head"><div><h2>Identify your coin</h2><p>Photograph both sides in clear, even light. Text is read on your device.</p></div></div>
+    <div class="workbench">
+      <div class="photo-column">
+        <div class="photos">
+          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Obverse</b><span>Front of coin</span><span class="upload-label">Choose photo</span><img alt="Front coin preview" hidden></label>
+          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Reverse</b><span>Back of coin</span><span class="upload-label">Choose photo</span><img alt="Back coin preview" hidden></label>
+        </div>
+        <div class="actions photo-actions"><button class="primary" id="ocr">Read coin photographs</button><button class="secondary text-button" id="clearphotos">Clear photos</button></div>
+        <span class="status-line" role="status" id="scanstate"></span><progress id="progress" max="1" hidden></progress>
+        <p class="muted small photo-note">Photos stay in your browser. Worn or curved lettering may be difficult to read.</p>
+      </div>
+      <div class="details-column">
+        <h3>Confirm coin details</h3>
+        <p>Use the detected lettering, or enter what you can see.</p>
+        <label>Detected or known inscriptions<textarea id="inscription" placeholder="e.g. Z.A.R. 1898 1 PENNY"></textarea></label>
+        <div class="fields scan-fields"><label>Mint year (if visible)<input id="year" type="number" min="1652" max="2026" placeholder="e.g. 1898"></label><label>Denomination (optional)<input id="denom" placeholder="e.g. 1 penny"></label><label>Era (optional)<select id="era"><option value="">Any period</option></select></label></div>
+        <button class="primary match-button" id="match">Find matching coins</button>
+      </div>
+    </div>
+    <div id="matches" aria-live="polite"></div>
+    <p class="muted small disclaimer">Recognition is assistive, not a visual authentication or grade certificate. OCR libraries and models load from public CDNs.</p>
+  </div>
+</section>
+<section id="catalogue" class="page" hidden>
+  <div class="page-title"><h1>Coin catalogue</h1><p>Explore reference types by era, denomination, inscription or year. Individual annual issues are still being researched.</p></div>
+  <div class="panel filter"><label>Search type, inscription or design<input id="search" placeholder="Kruger, tickey, whale…"></label><label>Era<select id="filterera"><option value="">All eras</option></select></label><label>Year<input type="number" id="filteryear" min="1652" max="2026" placeholder="Any year"></label></div>
+  <div id="catalogueCount" class="muted"></div><div class="cards" id="catalogueCards"></div>
+</section>
+<section id="collection" class="page" hidden>
+  <div class="page-title"><h1>My collection</h1><p>Your records are saved only on this browser. Export them to keep a backup.</p></div>
+  <div class="collection-toolbar"><div class="stats"><div><b id="collectionCount">0</b><span>Coins recorded</span></div><div><b id="collectionValue">—</b><span>Sum of your entered estimates</span></div></div><button class="primary" id="export">Export CSV</button></div>
+  <div id="collectionCards" class="cards"></div>
+</section>
+<section id="about" class="page" hidden>
+  <div class="page-title"><h1>About MuntAtlas</h1><p>Independent public-interest numismatic research. No paid API, account or personal-data collection.</p></div>
+  <div class="panel editorial">
+    <h2>What is verified?</h2><p>Catalogue entries describe coin families with research windows; specific issue years, mintage, varieties, and proof versus circulation need independent confirmation. This is a growing seed catalogue, not complete coverage of every coin or annual issue through 2026.</p>
+    <h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p>
+    <h2>Photo assistance</h2><p>Open-source Tesseract OCR reads lettering on the device. Images aren't uploaded to a recognition server. This version cannot reliably recognise portrait or relief alone or certify authenticity and condition. Consult a qualified numismatist for important sales.</p>
+    <h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0).</p>
+    <h2>Photography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>.</p>
+  </div>
+</section>
+</main>
+<dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
+<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.1</small></div><p>Research tool only. Values are not certified appraisals.</p></div></footer>
+</body></html>
