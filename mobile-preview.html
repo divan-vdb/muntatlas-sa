@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MuntAtlas — responsive layout QA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;font:15px/1.45 system-ui,sans-serif;background:#e7ebe9;color:#142e28}h1{margin:0 0 8px;font-size:24px}.viewports{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}.device{max-width:100%;overflow:auto}.device h2{font-size:16px;margin:16px 0 5px}.status{height:38px;font-size:13px;margin:0 0 7px}iframe{background:#fff;border:0;display:block;outline:1px solid #9aa9a1}
+</style>
+</head>
+<body>
+<h1>Responsive layout QA</h1>
+<p>Preview of the live app in independent narrow browser viewports. Not a hardware or camera test.</p>
+<div class="viewports" id="views"></div>
+<script>
+for(const [w,h] of [[320,568],[390,844],[430,932],[768,1024]]) {
+  const d=document.createElement('section');d.className='device';d.style.width=w+'px';
+  const heading=document.createElement('h2');heading.textContent=w+' × '+h;
+  const status=document.createElement('p');status.className='status';status.textContent='Starting preview…';
+  const f=document.createElement('iframe');f.width=w;f.height=h;f.title=w+'px viewport';f.src='./index.html';
+  f.addEventListener('load',async()=>{
+    const doc=f.contentDocument;
+    await doc.fonts.ready;
+    const inspect=()=>{
+      const actual=doc.documentElement.clientWidth,overflow=doc.documentElement.scrollWidth>actual+1;
+      const pic=doc.querySelector('.specimen img');
+      const faces=[...doc.fonts].filter(x=>x.family.includes('DM Sans'));
+      const nav=[...doc.querySelectorAll('nav button')].every(x=>x.getBoundingClientRect().height>=44);
+      const open=doc.querySelector('dialog[open]');
+      const dialogOverflow=open&&open.scrollWidth>open.clientWidth+1;
+      status.textContent=(overflow||dialogOverflow?'FAIL: overflow':'PASS: no horizontal overflow')+' · '+(pic.naturalWidth?'Image OK':'Image unavailable')+' · '+(faces.some(x=>x.status==='loaded')?'Typeface OK':'Typeface not loaded')+' · '+(nav?'Touch nav OK':'Touch nav small');
+    };
+    inspect();doc.addEventListener('click',()=>setTimeout(inspect,250));doc.addEventListener('input',()=>setTimeout(inspect,250));f.contentWindow.addEventListener('resize',inspect);setTimeout(inspect,700);
+  });
+  d.append(heading,status,f);document.getElementById('views').append(d);
+}
+</script>
+</body>
+</html>
