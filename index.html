@@ -7,11 +7,13 @@
 <meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
 <title>MuntAtlas SA — South African Coin Evaluator</title>
 <link rel="preload" href="dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="catalogue.js?v=5"></script>
-<script defer src="engine.js"></script>
+<script defer src="engine.js?v=6"></script>
 <script defer src="research.js?v=5"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="scan-engine.js?v=6"></script>
+<script defer src="photo-engine.js?v=6"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -36,27 +38,26 @@
   </div>
   <div class="scope-line"><span><strong id="count">—</strong> reference type families</span><span class="scope-range">1652 — 2026 <small>Historical scope</small></span><span class="scope-free">Free to use · No account required</span></div>
   <div class="panel scan-panel" id="scanner">
-    <div class="section-head"><div><h2>Identify your coin</h2><p>Photograph both sides in clear, even light. Text is read on your device.</p></div></div>
-    <div class="workbench">
+    <div class="section-head"><div><h2>Identify your coin</h2><p>Take or upload a photo of one coin. Add the reverse if the date or denomination isn’t visible.</p></div></div>
+    <div class="scan-workflow">
       <div class="photo-column">
         <div class="photos">
-          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Obverse</b><span>Front of coin</span><span class="upload-label">Choose photo</span><img alt="Front coin preview" hidden></label>
-          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Reverse</b><span>Back of coin</span><span class="upload-label">Choose photo</span><img alt="Back coin preview" hidden></label>
+          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Coin photo</b><span>Either side · required</span><span class="upload-label">Choose photo</span><img alt="Uploaded coin preview" hidden></label>
+          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Other side</b><span>Optional · improves accuracy</span><span class="upload-label">Choose photo</span><img alt="Other side preview" hidden></label>
         </div>
-        <div class="actions photo-actions"><button class="primary" id="ocr">Read coin photographs</button><button class="secondary text-button" id="clearphotos">Clear photos</button></div>
-        <span class="status-line" role="status" id="scanstate"></span><progress id="progress" max="1" hidden></progress>
-        <p class="muted small photo-note">Photos stay in your browser. Worn or curved lettering may be difficult to read.</p>
-      </div>
-      <div class="details-column">
-        <h3>Confirm coin details</h3>
-        <p>Use the detected lettering, or enter what you can see.</p>
-        <label>Detected or known inscriptions<textarea id="inscription" placeholder="e.g. Z.A.R. 1898 1 PENNY"></textarea></label>
-        <div class="fields scan-fields"><label>Mint year (if visible)<input id="year" type="number" inputmode="numeric" min="1652" max="2026" placeholder="e.g. 1898"></label><label>Denomination (optional)<input id="denom" placeholder="e.g. 1 penny"></label><label>Era (optional)<select id="era"><option value="">Any period</option></select></label></div>
-        <button class="primary match-button" id="match">Find matching coins</button>
+        <div class="capture-row"><input id="frontCamera" type="file" accept="image/*" capture="environment" hidden><input id="backCamera" type="file" accept="image/*" capture="environment" hidden><button class="secondary camera-button" id="takeFront">Take photo</button><button class="secondary camera-button" id="takeBack">Photograph other side</button></div>
+        <div class="actions detect-actions"><button class="primary" id="ocr" disabled>Detect coin</button><button class="secondary text-button" id="clearphotos">Clear photos</button></div>
+        <span class="status-line" role="status" aria-live="polite" id="scanstate"></span><progress id="progress" max="1" hidden></progress>
+        <p class="muted small photo-note">Photos stay on your device. Use even light and fill the frame with the coin.</p>
       </div>
     </div>
     <div id="matches" aria-live="polite" tabindex="-1"></div>
-    <p class="muted small disclaimer">Recognition is assistive, not a visual authentication or grade certificate. OCR libraries and models load from public CDNs.</p>
+    <details class="manual-search" id="manualSearch"><summary>Search manually instead</summary>
+      <div class="manual-body"><label>Visible lettering (optional)<textarea id="inscription" placeholder="e.g. Z.A.R. 1898 1 PENNY"></textarea></label>
+      <div class="fields scan-fields"><label>Mint year<input id="year" type="number" inputmode="numeric" min="1652" max="2026" placeholder="e.g. 1898"></label><label>Denomination<input id="denom" placeholder="e.g. 1 penny"></label><label>Era (optional)<select id="era"><option value="">Any period</option></select></label></div>
+      <button class="secondary match-button" id="match">Find matching coins</button></div>
+    </details>
+    <p class="muted small disclaimer">Photo matching is assistive. A professional assessment is needed for authenticity, grade and a reliable collectible appraisal.</p>
   </div>
 </section>
 <section id="catalogue" class="page" hidden>
@@ -74,9 +75,9 @@
   <div class="panel editorial">
     <h2>What is verified?</h2><p>Catalogue entries describe coin families with research windows; specific issue years, varieties, and proof versus circulation need independent confirmation. Where issue-year mintage is documented, the coin result shows its source and separates counts by finish or production scope. Unrecorded counts are explicitly marked unknown. This is a growing seed catalogue, not complete coverage of every coin or annual issue through 2026.</p>
     <h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p>
-    <h2>Selling coins</h2><p>Coin results suggest relevant South African marketplaces, numismatic dealers, auctions or bullion services. These are independent reference links, not paid placements. Check eligibility, fees and net proceeds directly before selling.</p><h2>Photo assistance</h2><p>Open-source Tesseract OCR reads lettering on the device. Images aren't uploaded to a recognition server. This version cannot reliably recognise portrait or relief alone or certify authenticity and condition. Consult a qualified numismatist for important sales.</p>
+    <h2>Selling coins</h2><p>Coin results suggest relevant South African marketplaces, numismatic dealers, auctions or bullion services. These are independent reference links, not paid placements. Check eligibility, fees and net proceeds directly before selling.</p><h2>Photo assistance</h2><p>The scanner finds the circular coin, enhances and unwraps lettering, and uses open-source Tesseract OCR to extract the year and denomination. A small visual reference gallery supports matching where licensed photographs exist. The catalogue is not yet a complete visual training set. Images stay on the device. Photo-detail checks flag glare and softness; these are not coin grades. Grade-specific values need reliable graded references and sales evidence.</p>
     <h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0).</p>
-    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>. Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>. 1898 ZAR penny reference photograph by <a href="https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg" target="_blank" rel="noopener">Петров Эдуард, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (original image, renamed; cropped/processed in-browser for matching). Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
   </div>
 </section>
 </main>
