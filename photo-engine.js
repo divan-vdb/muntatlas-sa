@@ -85,9 +85,10 @@ async function preparePhotoViews(url){
  const inputs=wide?[normalizedImage(img,0,0,img.naturalWidth/2,img.naturalHeight),normalizedImage(img,img.naturalWidth/2,0,img.naturalWidth/2,img.naturalHeight)]:[normalizedImage(img)];
  return inputs.map(c=>{const rim=findRim(c),crop=cropCircle(c,rim);return {c,crop,rim,quality:measureQuality(crop,Math.round(rim.r*2)),descriptor:descriptor(crop)}});
 }
-async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{}){
- const photos=[];for(const url of urls)photos.push(...await preparePhotoViews(url));
- const refs=await referenceDescriptors(),visual=[];
+async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
+ const check=()=>{if(signal?.aborted)throw new Error("Photo processing cancelled")};
+ const photos=[];for(const url of urls){check();photos.push(...await preparePhotoViews(url));check()}
+ const refs=await referenceDescriptors(),visual=[];check();
  for(const p of photos)for(const r of refs){
   // Also compare exact central crop when the rim finder locks onto a denticle rather than the edge.
   const direct=descriptor(cropCircle(p.c,{x:p.c.width/2,y:p.c.height/2,r:Math.min(p.c.width,p.c.height)*.5}));
@@ -95,24 +96,25 @@ async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{}){
   if(score>=.74)visual.push({id:r.id,year:r.uniqueDesign||score>=.985?r.year:null,strong:true,score,source:r.source});
  }
  const readings=[];let worker=null,ocrError=false;
+ const stopWorker=()=>{if(worker)try{Promise.resolve(worker.terminate()).catch(()=>{})}catch{}};
  // A strong, close match of the dated reverse is enough to look it up; OCR isn't necessary.
  if(!visual.some(v=>v.year)){
   try{
-   worker=await workerFactory();await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
+   check();worker=await workerFactory();check();signal?.addEventListener("abort",stopWorker,{once:true});await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
    const viewBuilders=[p=>enhance(p.crop),p=>enhance(p.c),p=>unwrapRim(p.crop,Math.PI/2),p=>rotatePhoto(p.crop,180),p=>unwrapRim(p.crop,-Math.PI/2)];
    for(const [j,build] of viewBuilders.entries()){
     for(const [i,p] of photos.entries()){
-     onProgress("Reading date and denomination…",(j*photos.length+i)/(photos.length*viewBuilders.length));
+     check();onProgress("Reading date and denomination…",(j*photos.length+i)/(photos.length*viewBuilders.length));
      await worker.setParameters({tessedit_pageseg_mode:j===2||j===4?"6":"11"});
-     const result=await worker.recognize(build(p));if(result.data.text.trim())readings.push({text:result.data.text,confidence:result.data.confidence});
+     check();const result=await worker.recognize(build(p));check();if(result.data.text.trim())readings.push({text:result.data.text,confidence:result.data.confidence});
     }
     // Test all provided sides before an early exit. The recognition engine is deliberately
     // conservative about missing dates and ambiguous denominations.
     if(photoMatch(coins,readings,visual).status==="match")break;
    }
 
-  }catch(e){ocrError=true;}finally{if(worker)try{await worker.terminate()}catch{}}
+  }catch(e){ocrError=true;}finally{signal?.removeEventListener("abort",stopWorker);if(worker)try{await worker.terminate()}catch{}}
  }
- return {readings,visual,quality:photos.map(p=>p.quality),ocrError};
+ check();return {readings,visual,quality:photos.map(p=>p.quality),ocrError};
 }
 if(typeof module!=="undefined")module.exports={compareDescriptors};

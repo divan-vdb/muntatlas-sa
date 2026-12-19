@@ -5,31 +5,88 @@ const fmt=n=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maxi
 const eraName=id=>ERAS.find(e=>e[0]===id)?.[1]||id;
 const yearRange=c=>c.from===c.to?String(c.from):c.from+"–"+c.to;
 const validYear=id=>{const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);return Number.isInteger(n)&&n>=1652&&n<=2026?n:null};
-function go(page){if(!["scan","catalogue","collection","about"].includes(page))page="scan";document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==page);document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(page==="catalogue")renderCatalogue();if(page==="collection")renderCollection();if(location.hash!=="#"+page)location.hash=page;window.scrollTo({top:0,behavior:"instant"})}
+function go(page){if(!["scan","catalogue","collection","grades","privacy","about"].includes(page))page="scan";document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==page);document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(page==="catalogue")renderCatalogue();if(page==="collection")renderCollection();if(page==="privacy")syncConsentControls();if(location.hash!=="#"+page)location.hash=page;window.scrollTo({top:0,behavior:"instant"})}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
-$("start").onclick=()=>$("scanner").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});$("count").textContent=coins.length;
+$("start").onclick=()=>{ $("scanner").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(!hasConsent(policy,"photos"))showConsent("photos")};$("count").textContent=coins.length;
 for(const opt of ERAS)for(const id of ["era","filterera"]){const el=document.createElement("option");el.value=opt[0];el.textContent=opt[1];$(id).append(el)}
 $("sources").innerHTML=Object.values(SOURCES).map(s=>'<li><a target="_blank" rel="noopener" href="'+esc(s.url)+'">'+esc(s.name)+'</a></li>').join("");
 const photos={};
-let busy=false,scanResult=null;
+let busy=false,scanResult=null,scanController=null;
+let policy=getPolicy(null),consentStored=true,consentMode="terms",resumeConsent=null;
+try{policy=getPolicy(localStorage.getItem(POLICY_KEY))}catch{consentStored=false}
+function syncConsentControls(){
+ const allowed=hasConsent(policy,"photos");
+ $("consentBanner").hidden=allowed;$("scanWorkflow").hidden=!allowed;
+ for(const id of ["front","back","frontCamera","backCamera","takeFront","takeBack"])$(id).disabled=!allowed||busy;
+ $("clearphotos").disabled=!allowed||busy||!Object.keys(photos).length;
+ $("ocr").disabled=!allowed||busy||!Object.keys(photos).length;
+ $("permissionStatus").textContent="Estimates: "+(hasConsent(policy)?"acknowledged":"not acknowledged")+" · Photo processing: "+(allowed?"allowed":"not allowed")+(consentStored?". Preferences stay in this browser.":". Browser storage unavailable; preferences apply to this page only.");
+ $("withdrawPhotos").disabled=!allowed;$("withdrawAll").disabled=!hasConsent(policy);
+}
+function applyPolicy(terms,allowPhotos,external=null){
+ const previous=policy;
+ policy=external||setPolicy(policy,terms,allowPhotos);
+ if(!external){try{if(hasConsent(policy))localStorage.setItem(POLICY_KEY,JSON.stringify(policy));else localStorage.removeItem(POLICY_KEY);consentStored=true}catch{consentStored=false}}
+ if(hasConsent(previous,"photos")&&!hasConsent(policy,"photos"))clearPhotos();
+ if(!hasConsent(policy)||(!hasConsent(policy,"photos")&&hasConsent(previous,"photos"))){
+  if($("gradeDialog").open)$("gradeDialog").close();
+  if($("detail").open)$("detail").close();
+  $("detailContent").replaceChildren();
+ }
+ syncConsentControls();
+}
+function consentReady(){ $("acceptConsent").disabled=!$("agreeTerms").checked||(consentMode==="photos"&&!$("agreePhotos").checked); }
+function showConsent(mode="terms",resume=null){
+ consentMode=mode;resumeConsent=resume;
+ $("agreeTerms").checked=hasConsent(policy);$("agreePhotos").checked=hasConsent(policy,"photos");
+ $("consentError").textContent=mode==="photos"?"Both acknowledgements are required to enable the scanner.":"";
+ $("declineConsent").textContent=mode==="manage"?"Cancel":hasConsent(policy)?"Not now":"Decline / browse only";
+ consentReady();if(!$("consentDialog").open)$("consentDialog").showModal();
+}
+function dismissConsent(){resumeConsent=null;$("consentDialog").close();syncConsentControls()}
+$("agreeTerms").onchange=()=>{if(!$("agreeTerms").checked)$("agreePhotos").checked=false;consentReady()};
+$("agreePhotos").onchange=consentReady;
+$("consentForm").onsubmit=e=>{
+ e.preventDefault();if(!$("agreeTerms").checked||(consentMode==="photos"&&!$("agreePhotos").checked))return;
+ const resume=resumeConsent;resumeConsent=null;applyPolicy(true,$("agreePhotos").checked);$("consentDialog").close();if(resume)resume();
+};
+$("declineConsent").onclick=dismissConsent;
+$("consentDialog").addEventListener("cancel",e=>{e.preventDefault();dismissConsent()});
+$("readPolicy").onclick=()=>{dismissConsent();go("privacy")};
+$("enablePhotos").onclick=()=>showConsent("photos");
+$("manageConsent").onclick=()=>showConsent("manage");
+$("withdrawPhotos").onclick=()=>applyPolicy(hasConsent(policy),false);
+$("withdrawAll").onclick=()=>applyPolicy(false,false);
+window.addEventListener("storage",e=>{if(e.key===POLICY_KEY||e.key===null)applyPolicy(false,false,getPolicy(e.key===null?null:e.newValue))});
+$("policyVersion").textContent=POLICY_VERSION;
+$("gradeGuide").innerHTML=guideMarkup();drawGradeGuide($("gradeGuide"));
+$("modalGradeGuide").innerHTML=guideMarkup(true);drawGradeGuide($("modalGradeGuide"));
+$("closeGrades").onclick=()=>$("gradeDialog").close();
+$("modalGradeGuide").querySelectorAll("[data-use-grade]").forEach(b=>b.onclick=()=>{if($("grade")&&$("detail").open){$("grade").value=b.dataset.useGrade;$("grade").dispatchEvent(new Event("change"));}$("gradeDialog").close()});
 const resetScan=()=>{scanResult=null;$("matches").innerHTML="";$("scanstate").textContent="";for(const id of ["inscription","year","denom","era"])$(id).value="";};
 function setPhoto(key,file){
+ if(!hasConsent(policy,"photos")||busy)return;
  const img=$(key+"box").querySelector("img");if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];img.hidden=true;resetScan();
- if(!file){$("ocr").disabled=!Object.keys(photos).length;return}
- if(file.size>25*1024*1024){$("scanstate").textContent="Choose a photo smaller than 25 MB.";$("ocr").disabled=!Object.keys(photos).length;return}
+ if(!file){syncConsentControls();return}
+ if(file.size>25*1024*1024){$("scanstate").textContent="Choose a photo smaller than 25 MB.";syncConsentControls();return}
  const url=URL.createObjectURL(file);photos[key]=url;img.src=url;img.hidden=false;
  img.onerror=()=>{if(photos[key]!==url)return;$("scanstate").textContent="Cannot open this image. Try a JPEG or PNG.";img.hidden=true;URL.revokeObjectURL(url);delete photos[key];$("ocr").disabled=!Object.keys(photos).length};
- $("ocr").disabled=false;$("scanstate").textContent="Ready to detect.";
+ syncConsentControls();$("scanstate").textContent="Ready to detect.";
 }
 for(const key of ["front","back"]){
  $(key).onchange=()=>{if($(key).files[0])setPhoto(key,$(key).files[0]);$(key).value=""};
  $(key+"Camera").onchange=()=>{if($(key+"Camera").files[0])setPhoto(key,$(key+"Camera").files[0]);$(key+"Camera").value=""};
 }
 $("takeFront").onclick=()=>$("frontCamera").click();$("takeBack").onclick=()=>$("backCamera").click();
-$("clearphotos").onclick=()=>{for(const key of ["front","back"]){if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];$(key).value="";$(key+"Camera").value="";$(key+"box").querySelector("img").hidden=true}resetScan();$("ocr").disabled=true};
+function clearPhotos(){
+ if(scanController){scanController.abort();scanController=null;scanBusy(false)}
+ for(const key of ["front","back"]){if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];$(key).value="";$(key+"Camera").value="";const img=$(key+"box").querySelector("img");img.hidden=true;img.removeAttribute("src")}
+ resetScan();syncConsentControls();
+}
+$("clearphotos").onclick=clearPhotos;
 let ocrLibrary;
 function loadOCR(){if(window.Tesseract)return Promise.resolve();if(!ocrLibrary)ocrLibrary=new Promise((resolve,reject)=>{let script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";const timer=setTimeout(()=>{ocrLibrary=null;script.remove();reject(new Error("OCR startup timed out"))},25000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);ocrLibrary=null;script.remove();reject(new Error("OCR library download unavailable"))};document.head.append(script)});return ocrLibrary}
-function scanBusy(on){busy=on;for(const id of ["front","back","frontCamera","backCamera","takeFront","takeBack","clearphotos"])$(id).disabled=on;$("ocr").disabled=on||!Object.keys(photos).length;$("ocr").textContent=on?"Detecting…":"Detect coin";$("progress").hidden=!on;$("scanner").setAttribute("aria-busy",String(on));}
+function scanBusy(on){busy=on;syncConsentControls();$("ocr").textContent=on?"Detecting…":"Detect coin";$("progress").hidden=!on;$("scanner").setAttribute("aria-busy",String(on));}
 function showScanResult(result,analysis){
  const q=photoQuality(analysis.quality), info={quality:q,photos:Object.values(photos).length,visual:analysis.visual};
  scanResult={result,info};const best=result.candidates[0];$("inscription").value=result.text.trim();$("year").value=result.dates.length===1?result.dates[0]:"";$("denom").value=result.keys.length===1&&best?best.coin.denom.split(" · ")[0]:"";
@@ -51,12 +108,17 @@ function showCandidates(result,info){
  $("matches").scrollIntoView({block:"nearest"});
 }
 $("ocr").onclick=async()=>{
- const urls=Object.values(photos);if(busy||!urls.length)return;scanBusy(true);$("matches").innerHTML="";$("progress").removeAttribute("value");$("scanstate").textContent="Analysing coin photograph…";
+ const urls=Object.values(photos);if(busy||!urls.length||!hasConsent(policy,"photos"))return;
+ const controller=new AbortController(),signal=controller.signal;scanController=controller;
+ scanBusy(true);$("matches").innerHTML="";$("progress").removeAttribute("value");$("scanstate").textContent="Analysing coin photograph…";
+ const check=()=>{if(signal.aborted)throw new Error("Photo processing cancelled")};
  try{
-  const analysis=await recognizePhotoSet(urls,async()=>{await loadOCR();$("scanstate").textContent="Starting free recognition engine…";return Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="loading language traineddata")$("scanstate").textContent="Loading local recognition model…"}})},(msg,n)=>{$("scanstate").textContent=msg;$("progress").value=n});
+  const work=recognizePhotoSet(urls,async()=>{await loadOCR();check();$("scanstate").textContent="Starting free recognition engine…";return Tesseract.createWorker("eng",1,{logger:m=>{if(!signal.aborted&&m.status==="loading language traineddata")$("scanstate").textContent="Loading local recognition model…"}})},(msg,n)=>{if(!signal.aborted){$("scanstate").textContent=msg;$("progress").value=n}},signal);
+  const abort=new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(new Error("Photo processing cancelled")),{once:true}));
+  const analysis=await Promise.race([work,abort]);check();if(!hasConsent(policy,"photos"))return;
   const result=photoMatch(coins,analysis.readings,analysis.visual);showScanResult(result,analysis);
- }catch(e){$("scanstate").textContent="Unable to analyse the photograph. Try a clearer JPEG or PNG.";console.warn("Coin detection:",e.message)}
- finally{scanBusy(false)}
+ }catch(e){if(!signal.aborted){$("scanstate").textContent="Unable to analyse the photograph. Try a clearer JPEG or PNG.";console.warn("Coin detection:",e.message)}}
+ finally{if(scanController===controller){scanController=null;scanBusy(false)}}
 };
 function disc(c){return '<span aria-hidden="true" class="disc '+(/silver|nickel|base metal|bimetal/i.test(c.metal)?"silver":"")+'">'+esc(c.denom.split(" ")[0].slice(0,4))+'</span>'}
 function card(c,reason=""){return '<button class="entry" data-coin="'+esc(c.id)+'">'+disc(c)+'<div><h3>'+esc(c.denom)+'</h3><p>'+esc(eraName(c.era))+' · '+esc(yearRange(c))+'</p><p>'+esc(c.design)+'</p>'+(reason?'<span class="tag">'+esc(reason)+'</span>':'')+'</div></button>'}
@@ -79,13 +141,62 @@ function renderSelling(c,q){
  const r=saleRoutes(c,q);
  $("selling").innerHTML='<h3>Where to sell in South Africa</h3><p class="sale-note">'+esc(r.note)+(r.source?' <a href="'+esc(r.source)+'" target="_blank" rel="noopener noreferrer">SARB guidance</a>.':'')+'</p>'+(!q&&r.kind!=="modern"?'<p class="research-note">Confirm your coin’s value before listing or accepting any offer.</p>':'')+'<div class="seller-list">'+r.keys.map(k=>{const [name,kind,url,desc,fees]=SELLERS[k];return '<article class="seller"><div><p class="seller-kind">'+esc(kind)+'</p><h4>'+esc(name)+'</h4><p>'+esc(desc)+'</p></div><div class="seller-links"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>'+(fees?'<a class="fee-link" href="'+esc(fees)+'" target="_blank" rel="noopener noreferrer">Fees &amp; terms</a>':'')+'</div></article>'}).join("")+'</div><p class="research-note">Independent suggestions, not endorsements or guaranteed buyers. Compare net offers after fees, retain photos, never clean a valuable coin, and verify payment before handing it over.</p>';
 }
-function openCoin(c,year,scanInfo=null){if(!c)return;const d=$("detailContent"),initialYear=year||(c.from===c.to?c.from:""),scanBlock=scanInfo?'<div class="photo-assessment"><div><span>Detected year</span><b>'+esc(year||"Needs confirmation")+'</b></div><div><span>Denomination</span><b>'+esc(c.denom.split(" · ")[0])+'</b></div><div class="photo-grade"><span>Photo-based condition check</span><b>'+esc(scanInfo.quality.label)+'</b><p>'+esc(scanInfo.quality.note)+'</p><p class="small">Grade not established — no calibrated, grade-labeled reference for this photograph. The displayed value is not grade-adjusted.</p></div></div>':'';
- d.innerHTML='<p class="eyebrow">'+esc(eraName(c.era))+'</p><h2>'+esc(c.denom)+'</h2><p class="muted">'+esc(yearRange(c))+' · '+esc(c.design)+'</p>'+scanBlock+'<div id="valuation" class="valuebox" aria-live="polite"></div><details class="manual-search result-edit" '+(!initialYear?"open":"")+'><summary>'+(initialYear?"Correct year or add condition":"Confirm coin year to see a price")+'</summary><div class="fields" style="grid-template-columns:1fr 1fr"><label>Coin year<input id="dy" type="number" inputmode="numeric" min="'+c.from+'" max="'+c.to+'" value="'+initialYear+'" placeholder="Enter year"></label><label>Condition (if known)<select id="grade"><option value="">Not established</option>'+["Good","Very Good","Fine","Very Fine","Extremely Fine","About Uncirculated","Mint State","Proof (finish; grade unknown)"].map(x=>'<option>'+x+'</option>').join("")+'</select></label></div><p class="small muted">Choose a condition only if independently confirmed. Stored dealer indications are not condition-specific.</p></details><section id="mintage" class="research-section" aria-live="polite"></section><div class="factgrid"><div class="fact"><small>Composition</small><b>'+esc(c.metal)+'</b></div><div class="fact"><small>Nominal denomination</small><b>'+(c.face!=null?fmt(c.face):esc(c.denom))+'</b></div><div class="fact"><small>Mass (reference)</small><b>'+(c.weight?c.weight+' g':'Not verified')+'</b></div><div class="fact"><small>Diameter (reference)</small><b>'+(c.diameter?c.diameter+' mm':'Not verified')+'</b></div></div><p class="notice">'+esc(c.note||"Type-level reference. Verify the exact annual issue, variety and mint before selling.")+'</p>'+(c.weight&&c.fineness?'<label>Current '+esc(c.metal.toLowerCase())+' spot price (ZAR per troy oz)<input id="spot" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter independently verified spot price"></label><p id="melt" class="muted">Indicative metal value: not calculated</p>':'')+'<section id="selling" class="research-section"></section><label>My own estimated value (ZAR, optional)<input id="ownvalue" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave blank if unknown"></label><div class="actions"><button id="savecoin" class="primary">Save to my collection</button><span id="savestatus" role="status"></span></div><h3>References</h3><ul>'+c.sources.map(k=>'<li><a href="'+esc(SOURCES[k].url)+'" target="_blank" rel="noopener">'+esc(SOURCES[k].name)+'</a></li>').join("")+'</ul><p class="small muted">For independent comparison: <a href="'+SOURCES.ngc.url+'" target="_blank" rel="noopener">NGC World Coin Price Guide</a>. No grade-specific or live sales feed.</p>';
-
-function value(){const y=Number($("dy").value);if(scanInfo){const b=d.querySelector(".photo-assessment>div:first-child b");if(b)b.textContent=y>=c.from&&y<=c.to?String(y):"Needs confirmation"}renderMintage(c,y);const q=Number.isInteger(y)&&y>=c.from&&y<=c.to?quotedPrice(c.id,y,DEALER_QUOTES):null;renderSelling(c,q);const modern=saleRoutes(c,q).kind==="modern";$("valuation").innerHTML=q?'<p>Documented dealer buying indication</p><strong>'+fmt(q[3])+(q[4]!==q[3]?" – "+fmt(q[4]):"")+'</strong><p>23 Feb 2026 · Standard-quality coin. Not condition-specific, not a confirmed offer or recent auction result. <a href="'+SOURCES.price.url+'" target="_blank" rel="noopener">View source</a>.</p>':modern?'<p>Nominal face value</p><strong>'+fmt(c.face)+'</strong><p>Ordinary circulation coins normally have no collector premium. No distinct collectible valuation has been verified for this issue.</p>':'<p>Verified collector valuation</p><strong>Not available</strong><p>No matching sourced price for this selected year. '+(c.face!=null?"Nominal denomination: "+fmt(c.face)+". ":"")+"Compare completed sales or seek a qualified appraisal.</p>"}
-$("dy").oninput=value;value();if($("spot"))$("spot").oninput=()=>{const v=metalValue(c,Number($("spot").value));$("melt").textContent=v!=null?"Indicative metal value: "+fmt(v)+" (excludes premiums and costs)":"Indicative metal value: not calculated"};
-$("savecoin").onclick=()=>{const y=Number($("dy").value);if(!Number.isInteger(y)||y<c.from||y>c.to){$("savestatus").textContent="Enter a year in the search window.";return}const v=$("ownvalue").value.trim();if(v&&(!Number.isFinite(Number(v))||Number(v)<0)){$("savestatus").textContent="Enter a non-negative value.";return}collection.push({uid:Date.now()+"-"+Math.random().toString(36).slice(2),id:c.id,year:y,grade:$("grade").value||"Unknown",estimate:v?Number(v):null});if(saveCollection())$("savestatus").textContent="Saved locally";else{$("savestatus").textContent="Could not save in browser; export before leaving.";}};if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0}
+function openCoin(c,year,scanInfo=null){
+ if(!c)return;
+ if(!hasConsent(policy)){showConsent("terms",()=>openCoin(c,year,scanInfo));return}
+ if(scanInfo&&!hasConsent(policy,"photos"))return;
+ const d=$("detailContent"),initialYear=year||(c.from===c.to?c.from:""),scanBlock=scanInfo?`<div class="photo-assessment"><div><span>Detected year</span><b>${esc(year||"Needs confirmation")}</b></div><div><span>Denomination</span><b>${esc(c.denom.split(" · ")[0])}</b></div><div class="photo-grade"><span>Photo quality check (not a grade)</span><b>${esc(scanInfo.quality.label)}</b><p>${esc(scanInfo.quality.note)}</p><p class="small">The photo cannot establish a reliable numismatic grade or authenticity. Compare with the guide below.</p></div></div>`:"";
+ d.innerHTML=`<p class="eyebrow">${esc(eraName(c.era))}</p><h2>${esc(c.denom)}</h2><p class="muted">${esc(yearRange(c))} · ${esc(c.design)}</p>${scanBlock}
+ <label>Confirm coin year<input id="dy" type="number" inputmode="numeric" min="${c.from}" max="${c.to}" value="${esc(initialYear)}" placeholder="Enter year"></label>
+ <section class="grade-step"><h3>Grade your coin honestly</h3><p>Compare both sides and choose a conservative condition. Do not guess; if unsure, select Not sure.</p>
+ <button id="openGrades" class="secondary" type="button">Compare visual grading guide</button>
+ <label>My self-assessed grade<select id="grade">${gradeOptions()}</select></label>
+ <label>Coin finish (if known)<select id="finish"><option value="unknown">Not sure</option><option>Circulation strike</option><option>Proof</option><option>Prooflike</option><option>Specimen</option></select></label>
+ <label class="consent-check damage-check"><input id="problems" type="checkbox"><span>My coin shows cleaning, scratches, corrosion, holes or other damage.</span></label>
+ <p class="small muted">A shiny coin is not necessarily uncirculated. Disclose all known damage; choose Not sure if you cannot assess wear.</p></section>
+ <div id="valuation" class="valuebox" aria-live="polite"></div>
+ <section id="mintage" class="research-section" aria-live="polite"></section>
+ <div class="factgrid"><div class="fact"><small>Composition</small><b>${esc(c.metal)}</b></div><div class="fact"><small>Nominal denomination</small><b>${c.face!=null?fmt(c.face):esc(c.denom)}</b></div><div class="fact"><small>Mass (reference)</small><b>${c.weight?c.weight+" g":"Not verified"}</b></div><div class="fact"><small>Diameter (reference)</small><b>${c.diameter?c.diameter+" mm":"Not verified"}</b></div></div>
+ <p class="notice">${esc(c.note||"Type-level reference. Verify the exact annual issue, variety and mint before selling.")}</p>
+ ${c.weight&&c.fineness?`<div id="metalBlock" hidden><label>Current ${esc(c.metal.toLowerCase())} spot price (ZAR per troy oz)<input id="spot" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter independently verified spot price"></label><p id="melt" class="muted">Indicative metal value: not calculated</p></div>`:""}
+ <section id="selling" class="research-section" hidden></section>
+ <label>My own estimated value (ZAR, optional)<input id="ownvalue" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave blank if unknown"></label>
+ <label class="consent-check save-check"><input id="saveConsent" type="checkbox"><span>Save this coin record and my entered information privately in this browser. No photos will be retained.</span></label>
+ <div class="actions"><button id="savecoin" class="primary" disabled>Save to my collection</button><span id="savestatus" role="status"></span></div>
+ <h3>References</h3><ul>${c.sources.map(k=>`<li><a href="${esc(SOURCES[k].url)}" target="_blank" rel="noopener noreferrer">${esc(SOURCES[k].name)}</a></li>`).join("")}</ul><p class="small muted">For independent comparison: <a href="${SOURCES.ngc.url}" target="_blank" rel="noopener noreferrer">NGC World Coin Price Guide</a>. No grade-specific or live sales feed.</p>`;
+ function value(){
+  const y=Number($("dy").value),valid=Number.isInteger(y)&&y>=c.from&&y<=c.to,g=chosenGrade($("grade").value);
+  if(scanInfo){const b=d.querySelector(".photo-assessment>div:first-child b");if(b)b.textContent=valid?String(y):"Needs confirmation"}
+  renderMintage(c,valid?y:null);const q=valid?quotedPrice(c.id,y,DEALER_QUOTES):null;
+  const ready=!!g&&valid&&hasConsent(policy);
+  $("selling").hidden=!ready;if($("metalBlock"))$("metalBlock").hidden=!ready;
+  $("savecoin").disabled=!ready||!$("saveConsent").checked;
+  if(!ready){$("valuation").innerHTML='<p>Indicative value</p><strong>Awaiting confirmation</strong><p>'+(!valid?"Confirm the coin year. ":"")+'Select your honest grade or Not sure to see the available price evidence.</p>';return}
+  renderSelling(c,q);
+  const modern=saleRoutes(c,q).kind==="modern";
+  const warning='<p class="value-disclaimer"><b>ESTIMATES ONLY.</b> Verify authenticity, grade and value with an independent, reputable professional before buying or selling.</p>';
+  const evidence=q?`<p>Documented dealer buying indication</p><strong>${fmt(q[3])}${q[4]!==q[3]?" – "+fmt(q[4]):""}</strong><p>23 Feb 2026 · Standard-quality buying indication; not grade-specific, not a confirmed offer or recent auction result. <a href="${SOURCES.price.url}" target="_blank" rel="noopener noreferrer">View source</a>.</p>`:modern?`<p>Nominal face value</p><strong>${fmt(c.face)}</strong><p>Ordinary circulation coins normally have no collector premium. No distinct collectible valuation has been verified for this issue.</p>`:`<p>Sourced collector valuation</p><strong>Not available</strong><p>No matching sourced price for this selected year. ${c.face!=null?"Nominal denomination: "+fmt(c.face)+". ":""}Compare completed sales or seek a qualified appraisal.</p>`;
+  $("valuation").innerHTML=warning+evidence+`<p class="valuation-grade">Self-assessed condition: ${esc(g)}. No verified grade-specific price adjustment available.${$("problems").checked?" Declared damage or cleaning may materially lower the price; the indication is not adjusted.":""}</p>`;
+ }
+ $("dy").oninput=value;$("grade").onchange=value;$("finish").onchange=value;$("problems").onchange=value;$("saveConsent").onchange=value;
+ $("openGrades").onclick=()=>{$("gradeDialog").showModal();$("gradeDialog").scrollTop=0};
+ value();
+ if($("spot"))$("spot").oninput=()=>{const v=metalValue(c,Number($("spot").value));$("melt").textContent=v!=null?"Indicative metal value: "+fmt(v)+" (excludes premiums and costs)":"Indicative metal value: not calculated"};
+ $("savecoin").onclick=()=>{
+  if(!hasConsent(policy)||!$("saveConsent").checked)return;
+  const y=Number($("dy").value),g=chosenGrade($("grade").value);if(!g||!Number.isInteger(y)||y<c.from||y>c.to)return;
+  const v=$("ownvalue").value.trim();if(v&&(!Number.isFinite(Number(v))||Number(v)<0)){$("savestatus").textContent="Enter a non-negative value.";return}
+  const item={uid:Date.now()+"-"+Math.random().toString(36).slice(2),id:c.id,year:y,grade:g,gradeSource:"self assessed",finish:$("finish").value,problems:$("problems").checked,estimate:v?Number(v):null,policyVersion:POLICY_VERSION};
+  collection.push(item);
+  if(saveCollection()){$("savestatus").textContent="Saved privately in this browser";$("saveConsent").checked=false;value()}
+  else{collection.pop();$("savestatus").textContent="Browser storage unavailable. Record not saved."}
+ };
+ if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
+}
 $("close").onclick=()=>$("detail").close();$("detail").onclick=e=>{if(e.target===$("detail"))$("detail").close()};
-function renderCollection(){$("collectionCount").textContent=collection.length;const priced=collection.filter(x=>x.estimate!=null&&Number.isFinite(x.estimate));$("collectionValue").textContent=priced.length?fmt(priced.reduce((s,x)=>s+x.estimate,0)):"—";$("collectionCards").innerHTML=collection.length?collection.map(x=>{const c=coins.find(c=>c.id===x.id);return '<div class="collection-item"><h3>'+esc(c.denom)+'</h3><p>'+esc(x.year)+' · '+esc(x.grade)+'</p><p>'+ (x.estimate!=null?fmt(x.estimate):"No personal valuation")+'</p><button class="secondary" data-remove="'+esc(x.uid)+'">Remove</button></div>'}).join(""):'<p class="muted">Your collection is empty. Identify or browse a coin, then save its record.</p>';$("collectionCards").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{collection=collection.filter(x=>x.uid!==b.dataset.remove);saveCollection();renderCollection()})}
-function csvField(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}$("export").onclick=()=>{const rows=[["Type","Year","Condition","Owner estimate ZAR"],...collection.map(x=>[coins.find(c=>c.id===x.id)?.denom,x.year,x.grade,x.estimate])];const blob=new Blob([rows.map(r=>r.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muntatlas-collection.csv";a.click();URL.revokeObjectURL(a.href)};
-go(location.hash.slice(1));
+function renderCollection(){$("collectionCount").textContent=collection.length;const priced=collection.filter(x=>x.estimate!=null&&Number.isFinite(x.estimate));$("collectionValue").textContent=priced.length?fmt(priced.reduce((s,x)=>s+x.estimate,0)):"—";$("collectionCards").innerHTML=collection.length?collection.map(x=>{const c=coins.find(c=>c.id===x.id);return '<div class="collection-item"><h3>'+esc(c.denom)+'</h3><p>'+esc(x.year)+' · '+esc(x.grade)+' (self-reported)</p>'+(x.finish&&x.finish!=="unknown"?'<p>Finish: '+esc(x.finish)+'</p>':'')+(x.problems?'<p>Damage / cleaning declared</p>':'')+'<p>'+ (x.estimate!=null?fmt(x.estimate):"No personal valuation")+'</p><button class="secondary" data-remove="'+esc(x.uid)+'">Remove</button></div>'}).join(""):'<p class="muted">Your collection is empty. Identify or browse a coin, then save its record.</p>';$("collectionCards").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{collection=collection.filter(x=>x.uid!==b.dataset.remove);saveCollection();renderCollection()})}
+function csvField(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}$("export").onclick=()=>{const rows=[["Type","Year","Self-reported condition","Declared finish","Damage/cleaning declared","Owner estimate ZAR"],...collection.map(x=>[coins.find(c=>c.id===x.id)?.denom,x.year,x.grade,x.finish||"Unknown",x.problems?"Yes":"Not declared",x.estimate])];const blob=new Blob([rows.map(r=>r.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muntatlas-collection.csv";a.click();URL.revokeObjectURL(a.href)};
+function deleteCollection(){if(!confirm("Delete all private coin records from this browser? This cannot be undone. Export a CSV first if you need a copy."))return;try{localStorage.removeItem(key);collection=[];renderCollection();$("permissionStatus").textContent="Local collection deleted. Your consent preferences are unchanged."; }catch{alert("Browser storage could not be cleared. Use your browser site-data settings.")}}
+$("clearCollection").onclick=deleteCollection;$("deletePrivateData").onclick=deleteCollection;
+syncConsentControls();go(location.hash.slice(1));
+if(!hasConsent(policy)&&!["privacy","grades","about"].includes(location.hash.slice(1)))showConsent("terms");

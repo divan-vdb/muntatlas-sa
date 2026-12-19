@@ -7,19 +7,21 @@
 <meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
 <title>MuntAtlas SA — South African Coin Evaluator</title>
 <link rel="preload" href="dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="catalogue.js?v=5"></script>
 <script defer src="engine.js?v=6"></script>
 <script defer src="research.js?v=5"></script>
 <script defer src="scan-engine.js?v=6"></script>
-<script defer src="photo-engine.js?v=6"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="photo-engine.js?v=7"></script>
+<script defer src="policy.js?v=7"></script>
+<script defer src="grades.js?v=7"></script>
+<script defer src="app.js?v=7"></script>
 </head>
 <body>
 <header>
   <div class="bar">
     <a class="brand" href="#scan" aria-label="MuntAtlas South Africa home"><span class="brandmark" aria-hidden="true">M<span>.</span></span><span class="brand-name">muntatlas<span class="brand-country">SA</span></span></a>
-    <nav aria-label="Main navigation"><button data-page="scan" class="active">Identify</button><button data-page="catalogue">Catalogue</button><button data-page="collection">Collection</button><button data-page="about">About</button></nav>
+    <nav aria-label="Main navigation"><button data-page="scan" class="active">Identify</button><button data-page="catalogue">Catalogue</button><button data-page="collection">Collection</button><button data-page="grades">Grading</button><button data-page="about">About</button></nav>
   </div>
 </header>
 <main>
@@ -39,16 +41,17 @@
   <div class="scope-line"><span><strong id="count">—</strong> reference type families</span><span class="scope-range">1652 — 2026 <small>Historical scope</small></span><span class="scope-free">Free to use · No account required</span></div>
   <div class="panel scan-panel" id="scanner">
     <div class="section-head"><div><h2>Identify your coin</h2><p>Take or upload a photo of one coin. Add the reverse if the date or denomination isn’t visible.</p></div></div>
-    <div class="scan-workflow">
+    <div class="notice consent-banner" id="consentBanner"><b>Consent required to use the scanner</b><p>Agree to the estimate disclaimer and separately allow on-device photo processing before choosing or taking a photograph.</p><button class="secondary" id="enablePhotos">Review &amp; enable photo scanning</button></div>
+    <div class="scan-workflow" id="scanWorkflow">
       <div class="photo-column">
         <div class="photos">
-          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Coin photo</b><span>Either side · required</span><span class="upload-label">Choose photo</span><img alt="Uploaded coin preview" hidden></label>
-          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*"><span class="camera" aria-hidden="true">+</span><b>Other side</b><span>Optional · improves accuracy</span><span class="upload-label">Choose photo</span><img alt="Other side preview" hidden></label>
+          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*" disabled><span class="camera" aria-hidden="true">+</span><b>Coin photo</b><span>Either side · required</span><span class="upload-label">Choose photo</span><img alt="Uploaded coin preview" hidden></label>
+          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*" disabled><span class="camera" aria-hidden="true">+</span><b>Other side</b><span>Optional · improves accuracy</span><span class="upload-label">Choose photo</span><img alt="Other side preview" hidden></label>
         </div>
-        <div class="capture-row"><input id="frontCamera" type="file" accept="image/*" capture="environment" hidden><input id="backCamera" type="file" accept="image/*" capture="environment" hidden><button class="secondary camera-button" id="takeFront">Take photo</button><button class="secondary camera-button" id="takeBack">Photograph other side</button></div>
+        <div class="capture-row"><input id="frontCamera" type="file" accept="image/*" capture="environment" hidden disabled><input id="backCamera" type="file" accept="image/*" capture="environment" hidden disabled><button class="secondary camera-button" id="takeFront" disabled>Take photo</button><button class="secondary camera-button" id="takeBack" disabled>Photograph other side</button></div>
         <div class="actions detect-actions"><button class="primary" id="ocr" disabled>Detect coin</button><button class="secondary text-button" id="clearphotos">Clear photos</button></div>
         <span class="status-line" role="status" aria-live="polite" id="scanstate"></span><progress id="progress" max="1" hidden></progress>
-        <p class="muted small photo-note">Photos stay on your device. Use even light and fill the frame with the coin.</p>
+        <p class="muted small photo-note">Photos are processed on your device. Avoid including faces, names or private information. Use even light and fill the frame with the coin.</p>
       </div>
     </div>
     <div id="matches" aria-live="polite" tabindex="-1"></div>
@@ -57,7 +60,7 @@
       <div class="fields scan-fields"><label>Mint year<input id="year" type="number" inputmode="numeric" min="1652" max="2026" placeholder="e.g. 1898"></label><label>Denomination<input id="denom" placeholder="e.g. 1 penny"></label><label>Era (optional)<select id="era"><option value="">Any period</option></select></label></div>
       <button class="secondary match-button" id="match">Find matching coins</button></div>
     </details>
-    <p class="muted small disclaimer">Photo matching is assistive. A professional assessment is needed for authenticity, grade and a reliable collectible appraisal.</p>
+    <p class="muted small disclaimer">All matches, self-assessed grades and values are indicative only. Verify authenticity, condition and price with an independent qualified numismatist before buying or selling. <a href="#privacy">Terms &amp; privacy</a>.</p>
   </div>
 </section>
 <section id="catalogue" class="page" hidden>
@@ -66,12 +69,39 @@
   <div id="catalogueCount" class="muted"></div><div class="cards" id="catalogueCards"></div>
 </section>
 <section id="collection" class="page" hidden>
-  <div class="page-title"><h1>My collection</h1><p>Your records are saved only on this browser. Export them to keep a backup.</p></div>
-  <div class="collection-toolbar"><div class="stats"><div><b id="collectionCount">0</b><span>Coins recorded</span></div><div><b id="collectionValue">—</b><span>Sum of your entered estimates</span></div></div><button class="primary" id="export">Export CSV</button></div>
+  <div class="page-title"><h1>My collection</h1><p>Your private coin records stay in this browser. There are no accounts or public listings. Export a backup before clearing browser data.</p></div>
+  <div class="collection-toolbar"><div class="stats"><div><b id="collectionCount">0</b><span>Coins recorded</span></div><div><b id="collectionValue">—</b><span>Sum of your entered estimates</span></div></div><div class="collection-buttons"><button class="primary" id="export">Export CSV</button><button class="secondary" id="clearCollection">Delete local collection</button></div></div>
   <div id="collectionCards" class="cards"></div>
 </section>
+<section id="grades" class="page" hidden>
+  <div class="page-title"><h1>Grading guide</h1><p>Learn to assess wear honestly, from Poor (1) to Mint State (70).</p></div>
+  <div class="panel grade-guide-panel" id="gradeGuide"></div>
+</section>
+<section id="privacy" class="page" hidden>
+  <div class="page-title"><h1>Terms &amp; privacy</h1><p>Use of MuntAtlas SA · Notice version <span id="policyVersion">2026-12-19.1</span></p></div>
+  <div class="panel editorial policy-content">
+    <h2>Estimates only — not professional advice</h2>
+    <p>MuntAtlas SA is a free independent educational reference, not a grading service, appraiser, coin dealer, broker or transaction platform. All photo identifications, condition checks, self-assessed grades, history, mintage figures and values are indicative and may be incomplete, outdated or incorrect. No result constitutes authentication, certification, an offer, financial advice, or a guarantee of resale value. A nominal face value is not a collector valuation. No price is guaranteed.</p>
+    <h2>Grade honestly and verify independently</h2>
+    <p>Assess both sides conservatively against the guide. Do not inflate grades or hide cleaning, scratches, corrosion, altered dates, holes or other damage. Choose “Not sure” instead of guessing. The current software cannot professionally grade a photo or reliably detect counterfeits. Confirm the exact issue, authenticity, grade and fair market value with an experienced, independent, reputable numismatist or professional grading service before purchasing, selling, insuring, cleaning or handling valuable coins. Compare written quotes and completed sales. Do not rely solely on our results or third-party links.</p>
+    <h2>Limitation of liability</h2>
+    <p class="notice"><strong>Important:</strong> Use of this independent research tool is at your own risk. To the extent permitted by applicable law, MuntAtlas SA and its maintainers disclaim warranties and are not liable for losses, damage, missed opportunities, misinterpretation, incorrect identifications or valuations, coin handling, third-party transactions or interruption arising from reliance on the tool. Nothing in these terms excludes or limits liability where exclusion is unlawful, including fraud, wilful misconduct or gross negligence, or removes any non-waivable statutory rights. No sale is facilitated on this site.</p>
+    <h2>What is processed and why</h2>
+    <ul><li><strong>Coin photos:</strong> If you explicitly allow photo processing, the photographs you choose are read and analysed in your browser to identify the coin and check photo quality. We do not send the photographs or accompanying image metadata to a MuntAtlas server. Only upload images you have permission to use; exclude people, addresses, identification documents and other unnecessary personal information. Clear photos or leave the page to remove them from the app's active session.</li>
+    <li><strong>Private collection:</strong> Only if you separately choose to save a coin locally, its type, year, self-reported condition, declared finish/problems and optional estimate are saved in this browser's storage. Photographs are not stored in the collection. No account, public listing, cross-device sync or payment data is collected. Anyone with access to the same browser profile may be able to see local records.</li>
+    <li><strong>Consent:</strong> Your acknowledgement, permission choices, version and time of consent are remembered in this browser where storage is available. They are not sent to a MuntAtlas database. No tracking analytics or advertising scripts are installed by MuntAtlas.</li>
+    <li><strong>External services:</strong> GitHub Pages hosts the public files. The browser may fetch Tesseract.js and its model from public content delivery networks. These third parties may receive ordinary connection data such as IP address, browser information and request logs under their own policies. External links open independent sites with separate privacy and transaction terms. Do not send payment or identity details through MuntAtlas.</li></ul>
+    <h2>Control your data</h2>
+    <p>You can change or withdraw permissions at any time, clear the active photo session, export or delete your private collection and clear consent. Stored local collection records remain until you deliberately delete them or clear the browser's site data. Withdrawal stops further photo processing but does not undo prior processing or erase exported copies. No account or public listing data is maintained on this project.</p>
+    <p id="permissionStatus" class="muted" role="status"></p>
+    <div class="privacy-actions"><button class="secondary" id="manageConsent">Review consent preferences</button><button class="secondary" id="withdrawPhotos">Withdraw photo permission</button><button class="secondary" id="withdrawAll">Withdraw all consent</button><button class="secondary" id="deletePrivateData">Delete local collection</button></div>
+    <h2>Applicable law and support</h2>
+    <p>See the <a href="https://www.gov.za/documents/protection-personal-information-act" target="_blank" rel="noopener noreferrer">Protection of Personal Information Act (POPIA)</a> and the <a href="https://www.gov.za/documents/consumer-protection-act" target="_blank" rel="noopener noreferrer">Consumer Protection Act</a>. You may exercise applicable access, correction, deletion, objection and complaint rights. General technical queries can be made through the <a href="https://github.com/divan-vdb/muntatlas-sa" target="_blank" rel="noopener noreferrer">project repository</a>; never post private information in public issues. See the <a href="https://inforegulator.org.za/" target="_blank" rel="noopener noreferrer">Information Regulator</a> for privacy complaints and guidance.</p>
+    <p class="small muted">Third-party hosting notice: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
+  </div>
+</section>
 <section id="about" class="page" hidden>
-  <div class="page-title"><h1>About MuntAtlas</h1><p>Independent public-interest numismatic research. No paid API, account or personal-data collection.</p></div>
+  <div class="page-title"><h1>About MuntAtlas</h1><p>Independent public-interest numismatic research. No paid API, user account or server-side collection database.</p></div>
   <div class="panel editorial">
     <h2>What is verified?</h2><p>Catalogue entries describe coin families with research windows; specific issue years, varieties, and proof versus circulation need independent confirmation. Where issue-year mintage is documented, the coin result shows its source and separates counts by finish or production scope. Unrecorded counts are explicitly marked unknown. This is a growing seed catalogue, not complete coverage of every coin or annual issue through 2026.</p>
     <h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p>
@@ -81,6 +111,20 @@
   </div>
 </section>
 </main>
+<dialog id="consentDialog" class="consent-dialog" aria-labelledby="consentTitle">
+  <form id="consentForm">
+    <p class="eyebrow">MuntAtlas SA · Before you begin</p>
+    <h2 id="consentTitle">Understand our estimates</h2>
+    <p class="consent-lead">MuntAtlas is a free research tool, not a professional appraisal or grading service.</p>
+    <div class="consent-warning"><b>Important — use at your own risk</b><ul><li>All identifications, self-assessed grades and values are approximate; no price, condition or authenticity is guaranteed.</li><li>Grade honestly, disclose damage and never rely solely on a photo result. Have an independent reputable coin professional authenticate, grade and value your coin before making any decision.</li><li>To the extent allowed by law, MuntAtlas and its maintainers are not liable for losses, damage or misinterpretation resulting from reliance on these estimates. Your non-waivable rights remain protected.</li></ul></div>
+    <label class="consent-check"><input id="agreeTerms" type="checkbox" required><span><strong>I understand and agree.</strong> I will grade honestly, treat results as estimates and independently verify my coins.</span></label>
+    <label class="consent-check"><input id="agreePhotos" type="checkbox"><span><strong>I allow on-device processing of my coin photos.</strong> I have permission to use these images; photos are analysed locally and not sent to a MuntAtlas server. This is required only for the scanner.</span></label>
+    <p class="small muted">The acceptance and photo permission are stored in this browser only, where available. Read the full <button type="button" class="inline-link" id="readPolicy">terms &amp; privacy notice</button>. You can withdraw consent at any time.</p>
+    <div class="consent-actions"><button id="acceptConsent" class="primary" type="submit" disabled>Agree &amp; continue</button><button id="declineConsent" class="secondary" type="button">Decline / browse only</button></div>
+    <p id="consentError" role="alert" class="small"></p>
+  </form>
+</dialog>
+<dialog id="gradeDialog" aria-labelledby="gradeDialogTitle"><button id="closeGrades" class="close" aria-label="Close grading guide">×</button><h2 id="gradeDialogTitle">Compare grading levels</h2><div id="modalGradeGuide"></div></dialog>
 <dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
-<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.1</small></div><p>Research tool only. Values are not certified appraisals.</p></div></footer>
+<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.3</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
 </body></html>
