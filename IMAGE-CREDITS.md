@@ -28,3 +28,14 @@ Reference photos are authentic specimens. WebP images have been resized/converte
 - **ref-kr-silver-2022-obv.webp** — Bruxton · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:2022_South_Africa_1_oz_Silver_Krugerrand_Obverse.jpg) · Gallery only (shared portrait, no dated denomination).
 
 The Wikimedia 1975 Krugerrand filenames label the sides in reverse; MuntAtlas uses the visibly dated springbok side for recognition.
+
+## v0.6 additions
+
+- **ref-zar-halfpond-1896.webp** — D.j.mueller · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:1896_Halbpfund_S%C3%BCdarfrika_Kr%C3%BCger_Revers.jpg) · resized WebP.
+- **ref-burgers-1874-schulman.webp** — Schulman bv · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:Burgerspond_Zuid-Afrikaansche_Republiek_1874.jpg) · resized WebP.
+- **ref-farthing-1942-obv.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1942_South_African_farthing_obverse.jpg) · resized WebP · gallery-only (date or mint/denomination not uniquely diagnostic on this side).
+- **ref-farthing-1942.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1942_South_African_farthing_reverse.jpg) · resized WebP.
+- **ref-farthing-1943.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1943_South_African_farthing_reverse.jpg) · resized WebP.
+- **ref-farthing-1944.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1944_South_African_farthing_reverse.jpg) · resized WebP.
+- **ref-sovereign-1927.webp** — Snd3054 · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [source](https://commons.wikimedia.org/wiki/File:South_African_Sovereign.jpg) · resized WebP · gallery-only (date or mint/denomination not uniquely diagnostic on this side).
+- **ref-rand-silver-1966.webp** — Albertomos · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:1966-Sud-Africa-1-Rand-r.jpg) · resized WebP · gallery-only (date or mint/denomination not uniquely diagnostic on this side).

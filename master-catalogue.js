@@ -46,7 +46,7 @@ function buildMaster(rows,mintages,mintageSources,sources,photos=[]){
  ];
  for(const [id,y,v,name,src] of variants)put(families.get(id),y,"variant",[src?mintageSources[src][1]:id==="union-halfsovereign"?url("handbook"):OBSERVED_DATES.find(([ids])=>ids.includes(id))?.[1]||url("handbook")],"Confirm visible diagnostics or a certified attribution before assigning any premium.",{id:v,name});
  for(const id of ["kr-1oz","kr-half","kr-quarter","kr-tenth","kr-twentieth","kr-fiftieth","kr-silver"])put(families.get(id),2026,"product",[url("mint2026")],"Official 2026 product listing; check proof versus bullion and production scope.");
- for(const [id,years,ref,note] of expandedEvidence.DATED_EVIDENCE)for(const y of years){const c=families.get(id);if(c&&byKey.get(id+":"+y)?.status==="window")put(c,y,"documented",[ref],note)}
+ for(const [id,years,ref,note] of expandedEvidence.DATED_EVIDENCE)for(const y of years){const c=families.get(id);if(c&&["window","production"].includes(byKey.get(id+":"+y)?.status))put(c,y,"documented",[ref],note)}
  for(const [id,y,v,name,ref] of expandedEvidence.NEW_VARIANTS)put(families.get(id),y,"variant",[ref],"Confirm exact variety and finish before valuing.",{id:v,name});
  for(const [id,y,p,n] of expandedEvidence.PROOF_ONLY){const c=families.get(id);if(c)put(c,y,"documented",[sources.handbook.url+"#page="+p],"Archival handbook records a proof-only issue. No ordinary circulation strike is documented.")}
  for(const [id,years,ref,note] of expandedEvidence.NOT_ISSUED)for(const y of years)put(families.get(id),y,"excluded",[ref],note);

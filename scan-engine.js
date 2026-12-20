@@ -33,15 +33,20 @@ function denomKeys(raw){
 function denominationKey(c){if(c.denomKey)return c.denomKey;if(c.id==="colonial-voc")return "duit";return denomKeys(c.denom)[0]||null}
 function dateCandidates(raw){
  const t=String(raw||"").replace(/\b(1[6789]|20)\s+(\d{2})\b/g,"$1$2"),m=t.match(/\b(?:1[6789]\d{2}|20[012]\d)\b/g)||[];
- return [...new Set(m.map(Number).filter(y=>y>=1652&&y<=2026))];
+ // Modern Natura and related issues can carry dates in Roman numerals.
+ const roman={M:1000,D:500,C:100,L:50,X:10,V:5,I:1};
+ const romanYears=(t.toUpperCase().match(/\bMM(?:X{1,2}(?:IX|IV|V?I{0,3})|(?:IX|IV|V?I{1,3})|V)\b/g)||[]).map(x=>[...x].reduce((n,v,i,a)=>n+(roman[v]<(roman[a[i+1]]||0)?-roman[v]:roman[v]),0));
+ return [...new Set([...m.map(Number),...romanYears].filter(y=>y>=1652&&y<=2026))];
 }
 function coinWords(raw){return cleanCoinText(raw).split(" ").filter(w=>w.length>=3&&!/^[0-9./]+$/.test(w))}
 const GENERIC_COIN_WORDS=new Set(["south","africa","suid","afrika","coin","coins","rand","cent","cents","penny","pence","shilling","shillings","pound","pond","gold","silver","nickel","bronze","metal","bimetal","copper","one","two","three","five","six","ten","twenty","fifty","fine","years","year","portrait","design","commemoration","commemorative","reverse","obverse","family","varies","first","decimal","series","and","the","from","for","with","rex","regina","quarter","half"]);
 function photoMatch(rows,readings,visual=[],master=null){
  const text=readings.map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
- const dates=dateCandidates(text),keys=denomKeys(text),terms=new Set(coinWords(text));
+ const dates=dateCandidates(text),rawKeys=denomKeys(text),terms=new Set(coinWords(text));
+ // These collectors' coins bear an explicit face denomination and a separate metal weight.
+ const keys=!terms.has("krugerrand")&&rawKeys.some(k=>k.endsWith("r"))?rawKeys.filter(k=>!k.endsWith("oz")):rawKeys;
  const trustedVisual=visual.filter(v=>v.strong&&rows.some(c=>c.id===v.id)).sort((a,b)=>(b.score||0)-(a.score||0));
- const hits=rows.map(c=>{
+ const hits=rows.filter(c=>!c.researchOnly).map(c=>{
   const k=denominationKey(c),hasDenom=keys.includes(k),fits=dates.filter(y=>y>=c.from&&y<=c.to&&master?.lookup(c.id,y)?.status!=="excluded");
   const vr=trustedVisual.find(v=>v.id===c.id);
   if(keys.length&&!hasDenom)return null;

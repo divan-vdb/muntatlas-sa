@@ -36,3 +36,11 @@ The estimate acknowledgement is mandatory before showing a coin valuation and se
 - Added six credited specimen photographs; shared, undated portrait sides are gallery-only, not recognition inputs. OCR denomination/date evidence takes priority over conflicting visual candidates.
 - Remaining research slots are explicitly visible in the Catalogue. The broad series-level targets are not a count of every missing collectible design. Photo coverage and sales coverage remain a limited reference set, not a complete trained model.
 - Run `node test.js` to validate the catalogue, consent, grading, recognition logic and comparable-sales filters.
+
+### v0.6 — expanded issue and sales archive (20 December 2026)
+
+- Resolved all 19 previously tracked specific year research slots; exclusions concern the named type, not necessarily every coin of the denomination.
+- Added individual Natura, Protea, Big Five, Waterberg and other biosphere issues, invention crowns and tickeys, and the democracy R50, with SA Mint product-sales data. Reported single products, set sales and edition caps stay separate. The official sales and design archive can differ in edition-scope descriptions; the product-sales table is used for each reported individual product cap, not presumed actual mintages.
+- Added eight licensed reference images with author/source/derivative attribution. Shared or undated sides are gallery-only. When multiple sides are supplied, OCR checks both even if one visual match is close. Modern Roman-numeral dates and accompanying precious-metal weight legends are accepted.
+- Expanded historical and modern closed-lot evidence, preserving currency, exact grade, finish, grading organisation and any specified variety. Named-variant sale records are excluded from generic ranges. Catalogue mode and CSV expose the sales evidence for independent review.
+- Ten broad series-level research targets remain; this is not exhaustive 1652–2026 visual coverage. No new backend, account data, paid API or paid hosting.

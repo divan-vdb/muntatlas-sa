@@ -64,6 +64,25 @@ const NOT_ISSUED=[
  ["union-1s",[1925],HB_URL+70,"Historical handbook explicitly records no minting."],
  ["union-6d",[1928],HB_URL+72,"Historical handbook explicitly records no minting."],
 ];
+// v0.6: explicit dates and exclusions supported by issue-level tables.
+for(const [id,years,ref] of [
+ ["second-2",[1980,1981],"https://en.numista.com/913"],
+ ["second-5",[1986,1987],"https://en.ucoin.net/coin/south_africa-5-cents-1970-1989/?tid=17639"],
+ ["kr-1oz",[1967],"https://www.pcgs.com/auctionprices/item/1967-krand/564602/-7977306941222491498"],
+ ["third-10",[2012],"https://en.numista.com/44775"],
+ ["third-20",[2012],"https://en.numista.com/25310"],
+ ["third-50",[2012],"https://en.numista.com/44891"],
+ ["third-r1",[1997,1999],"https://en.numista.com/2233"],
+ ["third-r2",[2012,2022],"https://en.numista.com/21984"],
+ ["third-r2",[2015],"https://en.numista.com/78289"],
+ ["third-r5",[2015],"https://en.numista.com/78290"],
+ ["third-r5",[2022],"https://en.numista.com/44727"],
+])DATED_EVIDENCE.push([id,years,ref,"Explicit dated catalogue entries. Issue, language and finish must be confirmed."]);
+NOT_ISSUED.push(
+ ["union-halfsovereign",[1924],"https://coinvarieties.com/index.php/South_Africa_1925-SA_1/2_sovereign","Pretoria half sovereign dates recorded as 1923, 1925 and 1926; no 1924 issue listed."],
+ ["second-2",[1976,1982],"https://en.numista.com/913","Standard arms type not listed for these dates; look for the separately documented presidential portrait issues."],
+ ["second-5",[1976,1979,1982],"https://en.numista.com/1791","Standard arms type not listed for these dates; presidential portrait issues documented separately."]
+);
 const PROOF_ONLY=[["union-farthing",1926,80,16],["union-farthing",1933,80,31],["union-farthing",1934,80,26],["union-farthing",1936,80,43],["union-1s",1939,70,30],["union-1s",1949,71,800],["union-6d",1939,72,30]];
 const NEW_VARIANTS=[
  ["zar-pond",1898,"single-9","Single 9 counterstamp (1899)","https://rarecoins.co.za/product/single-9/"],
@@ -148,5 +167,69 @@ function applyEvidence(rows,sources,mintages,mintageSources){
  }
  // Gold 1898 pattern recorded by Heritage; previous entry described it as silver without supporting attribution.
  const pattern=families.get("zar-pattern-3d");if(pattern){sources.pattern98={name:"Heritage · 1898 gold pattern threepence",url:"https://coins.ha.com/itm/south-africa/south-africa-republic-gold-pattern-tickey-3-pence-1898-ms63-ngc-/a/3121-31035.s"};Object.assign(pattern,{metal:"Gold",documented:true,sources:["pattern98"],note:"Documented gold pattern; not a circulation issue. Independent authentication essential."});}
+ for(const [y,slug,name,n,a,b] of [[1976,"fouche","Jacobus Johannes Fouché",2886,48972000,21000],[1982,"vorster","Balthazar Johannes Vorster",8434,47236000,12000]]){
+  const src="pres5v6"+n;sources[src]={name:"Numista · dated portrait type",url:"https://en.numista.com/"+n};mintageSources[src]=[sources[src].name,sources[src].url];
+  add("pres-5-"+slug,"second","5 Cents · "+name,y,"Nickel",name+" portrait","5c "+name+" "+slug,"5c",src,{weight:2.5,diameter:17.35,category:"circulating-commemorative",face:.05});
+  record("pres-5-"+slug,y,src,[["Reported standard strikes",a],["Reported proof strikes",b]],"Type-specific reported counts; not surviving circulation.");
+ }
+ // v0.6: source-specific annual quantities; partial proof counts are never totals.
+ for(const [id,n,counts] of [
+ ["second-2",913,[[1980,37795000,15000],[1981,79350000,10000]]],
+ ["third-r1",2233,[[1997,38876000,3596,7515],[1999,12000000,3774,5525]]],
+ ["third-10",44775,[[2012,null,3000]]],
+ ["third-20",25310,[[2012,null,3000]]],
+ ["third-50",44891,[[2012,null,3000]]],
+ ["third-r2",21984,[[2012,null,3000],[2022,null,3000]]],
+ ["third-r5",44727,[[2022,null,3000]]]
+ ]){
+  const src="v6num"+n;mintageSources[src]=["Numista · dated strike/inscription counts","https://en.numista.com/"+n];
+  for(const [y,a,b,bu] of counts)record(id,y,src,[...(a?[["Reported standard strikes for this type",a]]:[]),...(bu?[["Reported BU set strikes for this type",bu]]:[]),["Reported proof strikes for this type",b]],"Published counts for this catalogue type/inscription only; other varieties may exist. Not surviving circulation or a total where only proofs are reported.");
+ }
+ mintageSources.v6ucoin5=["uCoin · 1970–1989 5-cent dated catalogue","https://en.ucoin.net/coin/south_africa-5-cents-1970-1989/?tid=17639"];
+ for(const [y,a,b] of [[1986,54226000,7100],[1987,42786000,5297]])record("second-5",y,"v6ucoin5",[["Reported standard strikes",a],["Reported proof strikes",b]],"Published type-specific quantities; not current circulation.");
+ sources.pondPattern6={name:"Numista · 1874 bronze pound pattern",url:"https://en.numista.com/329585"};
+ Object.assign(families.get("zar-pattern-pond"),{documented:true,metal:"Bronze / other pattern finishes",sources:["pondPattern6","wcPatterns"],note:"Documented experimental 1874 pound pattern; not the regular gold Burgers pond. Verify experimental metal and dies."});
+ // Named individual products, not undifferentiated series windows.
+ sources.archive6={name:"South African Mint · archived individual product designs",url:archiveProducts};
+ const product6=(id,y,denom,key,metal,design,sold,cap,extra=[],specs={})=>{
+  add(id,"collectible",denom,y,metal,design,denom+" "+design,key,"archive6",{productListing:true,...specs,note:"Official archived product. Reported individual product sales and edition limits are not total minted or surviving numbers."});
+  const c=families.get(id);
+  if(!c.sources.includes("mintSales"))c.sources.push("mintSales");
+  record(id,y,"mintSales",[...(sold?[["Individual product units reported sold",sold]]:[]),...(cap?[["Published individual product edition limit (not total minted)",cap]]:[]),...extra],"Official SA Mint product-sales table. Specific packaging and finishes are recorded separately; no total production is inferred.");
+ };
+ // Natura: gold proof and fine silver individual products. Do not merge set quantities.
+ for(const [y,names,counts,caps] of [
+ [2018,["Coelophysis rhodesiensis","Massospondylus carinatus","Proterosuchus","Erythrosuchus africanus","Euparkeria capensis"],[12,16,23,93,49],[1000,1000,1500,1500,1500]],
+ [2019,["Australopithecus africanus","Paranthropus robustus","Homo ergaster","Homo heidelbergensis","Homo sapiens"],[23,15,13,76,66],[250,250,750,750,750]]
+ ])for(const [i,d] of [100,50,20,10,5].entries())product6("natura-"+y+"-r"+d,y,d+" Rand · Natura",d+"r","Gold",names[i],counts[i],caps[i],[],{weight:[31.107,15.553,7.777,3.110,1.555][i],diameter:[32.69,27,22,16.5,12][i],fineness:.9999});
+ for(const [y,design,sold,cap] of [[2019,"Euparkeria capensis",11945,50000],[2020,"Coelophysis rhodesiensis",5126,15000]])product6("natura-silver-"+y,y,"25 Rand · Natura","25r","Silver",design,sold,cap,[],{weight:31.107,diameter:38.725,fineness:.999});
+ for(const [y,theme,a,b,pr,unc] of [[2018,"Robben Island",24,221,446,265],[2019,"Life of a Legend · The Legacy",51,126,426,157]]){
+  product6("protea-"+y+"-r25",y,"25 Rand · Protea","25r","Gold",theme,a,1000,[],{weight:31.107,diameter:32.69,fineness:.9999});
+  product6("protea-"+y+"-r5",y,"5 Rand · Protea","5r","Gold",theme,b,1000,[],{weight:3.110,diameter:16.5,fineness:.9999});
+  product6("protea-"+y+"-r1",y,"1 Rand · Protea","1r","Silver",theme,null,null,[["Individual proof products reported sold",pr],["Proof product edition limit",2000],["Individual uncirculated products reported sold",unc]],{weight:15,diameter:32.69,fineness:.925});
+ }
+ // Big Five Series I, distinct denomination/metal for each documented animal.
+ for(const [y,slug,animal,pt,ptCap,g,silver,pair] of [[2019,"elephant","Elephant",495,500,498,14937,964],[2019,"lion","Lion",496,500,500,14880,973],[2020,"leopard","Leopard",500,500,500,15000,990],[2020,"rhino","Rhinoceros",336,1000,500,14998,979]]){
+  const stem="big5-"+y+"-"+slug;
+  product6(stem+"-pt",y,"20 Rand · Big Five","20r","Platinum","Series I · "+animal,pt,ptCap,[],{weight:31.107,diameter:32.69,fineness:.9995});
+  product6(stem+"-au",y,"50 Rand · Big Five","50r","Gold","Series I · "+animal,g,500,[],{weight:31.107,diameter:32.69,fineness:.9999});
+  product6(stem+"-ag",y,"5 Rand · Big Five","5r","Silver","Series I · "+animal,null,null,[["Single BU products reported sold",silver],["Single BU product edition limit",15000],["Two-coin proof sets reported sold (sets, not coins)",pair],["Two-coin proof set edition limit",1000]],{weight:31.107,diameter:38.725,fineness:.999});
+ }
+ for(const [y,theme,crown,tickey] of [[2018,"Computed tomography",228,284],[2019,"Polymer putty",456,393],[2020,"Retinal cryoprobe",171,200]]){
+  product6("invention-"+y+"-crown",y,"2 Rand · SA Inventions","2r","Silver",theme,crown,1000);
+  product6("invention-"+y+"-tickey",y,"2½ Cents · SA Inventions","2.5c","Silver",theme,tickey,1000);
+ }
+ for(const [y,slug,d,design,n] of [
+ [2018,"heron",10,"Waterberg · White-backed night heron (Gorsachius leuconotus)",144],
+ [2018,"sandgrouse",10,"Waterberg · Yellow-throated sandgrouse (Pterocles gutturalis)",158],
+ [2018,"crinum",5,"Waterberg · Crinum graminicola",200],
+ [2018,"tritonia",5,"Waterberg · Tritonia nelsonii",135],
+ [2019,"hornbill",10,"Kruger to Canyons · Tockus leucomelas",194],
+ [2019,"turaco",10,"Kruger to Canyons · Tauraco porphyreolophus",193],
+ [2019,"impala-lily",5,"Kruger to Canyons · Adenium multiflorum",193],
+ [2019,"flame-lily",5,"Kruger to Canyons · Gloriosa superba",192]
+ ])product6("biosphere-"+y+"-"+slug,y,d+" Rand · Silver colour crown",d+"r","Silver",design,n,1000);
+ for(const [slug,metal,design,n,cap] of [["black-rhino","Gold","Black rhinoceros",21,200],["therianthrope","Gold","Therianthrope",9,200],["griffon","Silver","Cape griffon",100,750],["kudu","Silver","Kudu",134,750]])product6("biosphere-2018-"+slug,2018,"2 Rand · Waterberg","2r",metal,design,n,cap);
+ product6("democracy-2019-r50",2019,"50 Rand · 25 Years of Democracy","50r","Bronze alloy","25 Years of Democracy",1978,25000);
 }
 if(typeof module!=="undefined")module.exports={applyEvidence,DATED_EVIDENCE,NOT_ISSUED,NEW_VARIANTS,PROOF_ONLY};else applyEvidence(coins,SOURCES,MINTAGES,MINTAGE_SOURCES);

@@ -21,6 +21,14 @@ const PHOTO_REFERENCES=[
  ["kr-1oz",1975,"ref-kr-1975-dated.webp",0,"single","1975_1_oz_krugerrand_obverse.jpg","Slashme","CC0 1.0"],
  ["kr-1oz",1975,"ref-kr-1975.webp",0,"single","1975_1_oz_krugerrand_reverse.jpg","Slashme","CC0 1.0",false,false],
  ["first-10",1962,"ref-first-10-1962-obv.webp",0,"single","1962_South_African_10_Cent_Coin_featuring_Jan_van_Riebeeck.png","Pedalsnake","CC0 1.0",false,false],
- ["kr-silver",2022,"ref-kr-silver-2022-obv.webp",0,"single","2022_South_Africa_1_oz_Silver_Krugerrand_Obverse.jpg","Bruxton","CC BY-SA 4.0",false,false]
+ ["kr-silver",2022,"ref-kr-silver-2022-obv.webp",0,"single","2022_South_Africa_1_oz_Silver_Krugerrand_Obverse.jpg","Bruxton","CC BY-SA 4.0",false,false],
+ ["zar-halfpond", 1896, "ref-zar-halfpond-1896.webp", 0, "single", "1896_Halbpfund_Südarfrika_Krüger_Revers.jpg", "D.j.mueller", "CC BY-SA 4.0", false, true],
+ ["burgers", 1874, "ref-burgers-1874-schulman.webp", 0, "pair", "Burgerspond_Zuid-Afrikaansche_Republiek_1874.jpg", "Schulman bv", "CC BY-SA 4.0", false, true],
+ ["union-farthing", 1942, "ref-farthing-1942-obv.webp", 0, "single", "1942_South_African_farthing_obverse.jpg", "Slashme", "CC BY-SA 3.0", false, false],
+ ["union-farthing", 1942, "ref-farthing-1942.webp", 0, "single", "1942_South_African_farthing_reverse.jpg", "Slashme", "CC BY-SA 3.0", false, true],
+ ["union-farthing", 1943, "ref-farthing-1943.webp", 0, "single", "1943_South_African_farthing_reverse.jpg", "Slashme", "CC BY-SA 3.0", false, true],
+ ["union-farthing", 1944, "ref-farthing-1944.webp", 0, "single", "1944_South_African_farthing_reverse.jpg", "Slashme", "CC BY-SA 3.0", false, true],
+ ["union-sovereign", 1927, "ref-sovereign-1927.webp", 0, "single", "South_African_Sovereign.jpg", "Snd3054", "CC0 1.0", false, false],
+ ["second-r1-silver", 1966, "ref-rand-silver-1966.webp", 0, "single", "1966-Sud-Africa-1-Rand-r.jpg", "Albertomos", "CC BY-SA 4.0", false, false]
 ].map(([id,year,file,side,layout,title,author,license,uniqueDesign=false,recognition=true])=>({id,year,file,side,layout,source:commons+encodeURIComponent(title),author,license,licenseURL:licenseURL[license],uniqueDesign,recognition,modified:file.endsWith(".webp")}));
 if(typeof module!=="undefined")module.exports={PHOTO_REFERENCES};

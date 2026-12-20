@@ -7,20 +7,20 @@
 <meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
 <title>MuntAtlas SA — South African Coin Evaluator</title>
 <link rel="preload" href="dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script defer src="catalogue.js?v=5"></script>
 <script defer src="catalogue-extra.js?v=8"></script>
 <script defer src="engine.js?v=6"></script>
 <script defer src="research.js?v=8"></script>
-<script defer src="evidence-2026.js?v=9"></script>
-<script defer src="references.js?v=9"></script>
-<script defer src="master-catalogue.js?v=9"></script>
-<script defer src="scan-engine.js?v=9"></script>
-<script defer src="photo-engine.js?v=9"></script>
+<script defer src="evidence-2026.js?v=10"></script>
+<script defer src="references.js?v=10"></script>
+<script defer src="master-catalogue.js?v=10"></script>
+<script defer src="scan-engine.js?v=10"></script>
+<script defer src="photo-engine.js?v=10"></script>
 <script defer src="policy.js?v=7"></script>
 <script defer src="grades.js?v=7"></script>
-<script defer src="comparables.js?v=9"></script>
-<script defer src="app.js?v=9"></script>
+<script defer src="comparables.js?v=10"></script>
+<script defer src="app.js?v=10"></script>
 </head>
 <body>
 <header>
@@ -71,8 +71,8 @@
 <section id="catalogue" class="page" hidden>
   <div class="page-title"><h1>Coin catalogue</h1><p>Search documented dates, varieties and historical coin types from 1652 to 2026. Unverified years are visibly separated from recorded issues.</p></div>
   <div class="coverage-panel"><div id="coverageStats" class="coverage-stats"></div><p class="small muted">Coverage is expanding. Historical overseas coins, undiscovered varieties and undocumented years are not counted as confirmed annual issues. <a href="IMAGE-CREDITS.md">Photo credits</a>.</p></div>
-  <div class="panel filter"><label>View<select id="catalogueMode"><option value="documented">Documented dates &amp; varieties</option><option value="family">All type families</option><option value="historical">Undated &amp; historical types</option><option value="gaps">Research gaps</option><option value="excluded">Documented non-issues</option></select></label><label>Search type, inscription or design<input id="search" placeholder="Kruger, tickey, whale…"></label><label>Era<select id="filterera"><option value="">All eras</option></select></label><label>Year<input type="number" id="filteryear" min="1652" max="2026" placeholder="Any year"></label></div>
-  <div class="catalogue-toolbar"><div id="catalogueCount" class="muted"></div><button class="secondary" id="exportMaster">Download catalogue CSV</button></div><div class="cards" id="catalogueCards"></div><button class="secondary more-results" id="moreCatalogue" hidden>Show more results</button>
+  <div class="panel filter"><label>View<select id="catalogueMode"><option value="documented">Documented dates &amp; varieties</option><option value="family">All type families</option><option value="sales">Issues with sales evidence</option><option value="historical">Undated &amp; historical types</option><option value="gaps">Research gaps</option><option value="excluded">Documented non-issues</option></select></label><label>Search type, inscription or design<input id="search" placeholder="Kruger, tickey, whale…"></label><label>Era<select id="filterera"><option value="">All eras</option></select></label><label>Year<input type="number" id="filteryear" min="1652" max="2026" placeholder="Any year"></label></div>
+  <div class="catalogue-toolbar"><div id="catalogueCount" class="muted"></div><button class="secondary" id="exportMaster">Download catalogue CSV</button><button class="secondary" id="exportSales">Download sales CSV</button></div><div class="cards" id="catalogueCards"></div><button class="secondary more-results" id="moreCatalogue" hidden>Show more results</button>
 </section>
 <section id="collection" class="page" hidden>
   <div class="page-title"><h1>My collection</h1><p>Your private coin records stay in this browser. There are no accounts or public listings. Export a backup before clearing browser data.</p></div>
@@ -132,5 +132,5 @@
 </dialog>
 <dialog id="gradeDialog" aria-labelledby="gradeDialogTitle"><button id="closeGrades" class="close" aria-label="Close grading guide">×</button><h2 id="gradeDialogTitle">Compare grading levels</h2><div id="modalGradeGuide"></div></dialog>
 <dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
-<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.4</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
+<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.6</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
 </body></html>

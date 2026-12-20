@@ -95,7 +95,7 @@ async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
  const readings=[];let worker=null,ocrError=false;
  const stopWorker=()=>{if(worker)try{Promise.resolve(worker.terminate()).catch(()=>{})}catch{}};
  // A strong, close match of the dated reverse is enough to look it up; OCR isn't necessary.
- if(!visual.some(v=>v.year)){
+ if(photos.length!==1||!visual.some(v=>v.year)){
   try{
    check();worker=await workerFactory();check();signal?.addEventListener("abort",stopWorker,{once:true});await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
    const viewBuilders=[p=>enhance(p.crop),p=>enhance(p.c),p=>unwrapRim(p.crop,Math.PI/2),p=>rotatePhoto(p.crop,180),p=>unwrapRim(p.crop,-Math.PI/2)];
