@@ -421,3 +421,6 @@ footer{background:var(--green-deep);color:#c9d2cb}
 .other-sales summary{cursor:pointer;font-weight:700;padding:13px 0}
 .sale-divider{border:0;border-top:1px solid #789087;margin:14px 0}
 @media(max-width:400px){.sale-comparable strong{font-size:15px}}
+
+/* Dated side in compact candidate thumbnails; full two-side specimen in details. */
+.specimen-thumb{display:block}.specimen-thumb img.single{width:100%;height:100%;object-fit:contain}.specimen-thumb img.pair{width:200%;height:100%;max-width:none;max-height:none;object-fit:fill}.specimen-thumb img.pair.right{transform:translateX(-50%)}#candidateManual{margin-top:12px}

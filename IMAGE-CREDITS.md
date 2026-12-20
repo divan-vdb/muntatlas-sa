@@ -39,3 +39,31 @@ The Wikimedia 1975 Krugerrand filenames label the sides in reverse; MuntAtlas us
 - **ref-farthing-1944.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1944_South_African_farthing_reverse.jpg) · resized WebP.
 - **ref-sovereign-1927.webp** — Snd3054 · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [source](https://commons.wikimedia.org/wiki/File:South_African_Sovereign.jpg) · resized WebP · gallery-only (date or mint/denomination not uniquely diagnostic on this side).
 - **ref-rand-silver-1966.webp** — Albertomos · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:1966-Sud-Africa-1-Rand-r.jpg) · resized WebP · gallery-only (date or mint/denomination not uniquely diagnostic on this side).
+
+## Museums Victoria collection (v0.7)
+
+Each paired WebP contains the original 1500 px museum obverse and reverse images resized to 700 px and placed side by side; no coin artwork has been generated or altered. Photographer: Justine Philip / Museums Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only dated reverses are included in matching. Six distinct specimens are held out for independent testing and may appear in the gallery only.
+
+| File | Family / year | Original collection record | Use |
+|---|---|---|---|
+| ref-mv-67196.webp | zar-1s / 1893 | [Museums Victoria 67196](https://collections.museumsvictoria.com.au/items/67196) | Reference |
+| ref-mv-67198.webp | zar-1s / 1896 | [Museums Victoria 67198](https://collections.museumsvictoria.com.au/items/67198) | Reference |
+| ref-mv-67203.webp | zar-1s / 1897 | [Museums Victoria 67203](https://collections.museumsvictoria.com.au/items/67203) | Held-out benchmark |
+| ref-mv-67215.webp | zar-penny / 1892 | [Museums Victoria 67215](https://collections.museumsvictoria.com.au/items/67215) | Reference |
+| ref-mv-67216.webp | zar-penny / 1898 | [Museums Victoria 67216](https://collections.museumsvictoria.com.au/items/67216) | Held-out benchmark |
+| ref-mv-62522.webp | zar-pond / 1892 | [Museums Victoria 62522](https://collections.museumsvictoria.com.au/items/62522) | Reference |
+| ref-mv-56883.webp | zar-pond / 1893 | [Museums Victoria 56883](https://collections.museumsvictoria.com.au/items/56883) | Held-out benchmark |
+| ref-mv-67882.webp | zar-pond / 1896 | [Museums Victoria 67882](https://collections.museumsvictoria.com.au/items/67882) | Reference |
+| ref-mv-65118.webp | zar-halfpond / 1894 | [Museums Victoria 65118](https://collections.museumsvictoria.com.au/items/65118) | Reference |
+| ref-mv-65119.webp | zar-halfpond / 1897 | [Museums Victoria 65119](https://collections.museumsvictoria.com.au/items/65119) | Held-out benchmark |
+| ref-mv-72246.webp | zar-2s6d / 1892 | [Museums Victoria 72246](https://collections.museumsvictoria.com.au/items/72246) | Reference |
+| ref-mv-62603.webp | zar-5s / 1892 | [Museums Victoria 62603](https://collections.museumsvictoria.com.au/items/62603) | Reference |
+| ref-mv-67187.webp | zar-2s6d / 1896 | [Museums Victoria 67187](https://collections.museumsvictoria.com.au/items/67187) | Held-out benchmark |
+| ref-mv-54002.webp | zar-6d / 1892 | [Museums Victoria 54002](https://collections.museumsvictoria.com.au/items/54002) | Reference |
+| ref-mv-67205.webp | zar-6d / 1894 | [Museums Victoria 67205](https://collections.museumsvictoria.com.au/items/67205) | Held-out benchmark |
+| ref-mv-67213.webp | zar-3d / 1897 | [Museums Victoria 67213](https://collections.museumsvictoria.com.au/items/67213) | Reference |
+| ref-mv-67884.webp | union-penny / 1923 | [Museums Victoria 67884](https://collections.museumsvictoria.com.au/items/67884) | Reference |
+| ref-mv-54817.webp | union-2s6d / 1923 | [Museums Victoria 54817](https://collections.museumsvictoria.com.au/items/54817) | Reference |
+| ref-mv-83472.webp | union-1s / 1923 | [Museums Victoria 83472](https://collections.museumsvictoria.com.au/items/83472) | Reference |
+
+**Modern currency photo rights:** the seven former post-1960 photographs listed above are no longer shown or indexed in the active site while SARB currency-image reproduction permission is outstanding. The attribution entries are retained as archival credit; see the [SARB reproduction policy](https://www.resbank.co.za/content/dam/sarb/what-we-do/banknotes-and-coin/Reproduction%20of%20images%20of%20the%20South%20African%20Currency%20Policy_Website.pdf). Official sites are linked instead.

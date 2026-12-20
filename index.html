@@ -7,20 +7,20 @@
 <meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
 <title>MuntAtlas SA — South African Coin Evaluator</title>
 <link rel="preload" href="dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script defer src="catalogue.js?v=5"></script>
 <script defer src="catalogue-extra.js?v=8"></script>
 <script defer src="engine.js?v=6"></script>
 <script defer src="research.js?v=8"></script>
-<script defer src="evidence-2026.js?v=10"></script>
-<script defer src="references.js?v=10"></script>
-<script defer src="master-catalogue.js?v=10"></script>
-<script defer src="scan-engine.js?v=10"></script>
-<script defer src="photo-engine.js?v=10"></script>
+<script defer src="evidence-2026.js?v=11"></script>
+<script defer src="references.js?v=11"></script>
+<script defer src="master-catalogue.js?v=11"></script>
+<script defer src="scan-engine.js?v=11"></script>
+<script defer src="photo-engine.js?v=11"></script>
 <script defer src="policy.js?v=7"></script>
 <script defer src="grades.js?v=7"></script>
-<script defer src="comparables.js?v=10"></script>
-<script defer src="app.js?v=10"></script>
+<script defer src="comparables.js?v=11"></script>
+<script defer src="app.js?v=11"></script>
 </head>
 <body>
 <header>
@@ -111,9 +111,9 @@
   <div class="panel editorial">
     <h2>What is verified?</h2><p>The issue index distinguishes documented coin dates, official product listings, historical production records, undated types, and research windows. Individual exact varieties and proof versus circulation still require independent confirmation. Where issue-year mintage is documented, the coin result shows its source and separates counts by finish or production scope. Unrecorded counts are explicitly marked unknown. This is an expanding archive, not yet a comprehensive inventory of every date, mint mark, error, proof or variety through 2026.</p>
     <h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p>
-    <h2>Selling coins</h2><p>Coin results suggest relevant South African marketplaces, numismatic dealers, auctions or bullion services. These are independent reference links, not paid placements. Check eligibility, fees and net proceeds directly before selling.</p><h2>Photo assistance</h2><p>The scanner finds the circular coin, enhances and unwraps lettering, and uses open-source Tesseract OCR to extract the year and denomination. A licensed reference specimen gallery supports matching where photographs exist. The catalogue is not yet a complete visual training set. Images stay on the device. Photo-detail checks flag glare and softness; these are not coin grades. The sales panel shows sourced closed lots for selected date, condition band and finish. It does not represent a live price feed or a certified appraisal.</p>
+    <h2>Selling coins</h2><p>Coin results suggest relevant South African marketplaces, numismatic dealers, auctions or bullion services. These are independent reference links, not paid placements. Check eligibility, fees and net proceeds directly before selling.</p><h2>Photo assistance</h2><p>The scanner finds the circular coin, enhances and unwraps lettering, and uses open-source Tesseract OCR to extract the year and denomination. The scanner compares the two photo sides, recognises South African country legends in multiple languages, and ranks reference resemblance without assuming a shared design proves the date. Conflicting or uncertain readings require confirmation. The historical specimen gallery includes independent museum photographs. Modern coin design references are linked to official sources. The catalogue is not yet a complete visual training set. Images stay on the device. Photo-detail checks flag glare and softness; these are not coin grades. The sales panel shows sourced closed lots for selected date, condition band and finish. It does not represent a live price feed or a certified appraisal.</p>
     <h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0).</p>
-    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>. 1898 ZAR penny reference photograph by <a href="https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg" target="_blank" rel="noopener">Петров Эдуард, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (original image, renamed; cropped/processed in-browser for matching). <a href="IMAGE-CREDITS.md">Full specimen attribution list</a>. Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>. 1898 ZAR penny reference photograph by <a href="https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg" target="_blank" rel="noopener">Петров Эдуард, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (original image, renamed; cropped/processed in-browser for matching). <a href="IMAGE-CREDITS.md">Full specimen attribution list</a> · <a href="BENCHMARK.md">Recognition test results</a>. Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
   </div>
 </section>
 </main>
@@ -132,5 +132,5 @@
 </dialog>
 <dialog id="gradeDialog" aria-labelledby="gradeDialogTitle"><button id="closeGrades" class="close" aria-label="Close grading guide">×</button><h2 id="gradeDialogTitle">Compare grading levels</h2><div id="modalGradeGuide"></div></dialog>
 <dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
-<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.6</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
+<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.7</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
 </body></html>

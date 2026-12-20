@@ -141,5 +141,24 @@ assert.deepEqual(comparableEvidence("r5-mandela-90",2008,"MS65","Circulation str
 assert.deepEqual(dateCandidates("NATURA MMXVIII"),[2018]);
 assert.deepEqual(dateCandidates("NATURA MMXX"),[2020]);
 assert.equal(photoMatch(expanded,[{text:"SOUTH AFRICA NATURA MMXVIII R100 1 oz Coelophysis rhodesiensis"}],[],master).candidates[0].coin.id,"natura-2018-r100");
-assert.equal(PHOTO_REFERENCES.length,26);
+assert.equal(PHOTO_REFERENCES.length,38);
 console.log("Passed v0.6 documented products, date exclusions, Roman dates, sales variety separation and photo checks");
+
+// v0.7 multilingual OCR, split dates, conflicting photo sides and weak candidates.
+const {hasSouthAfricanLegend,tentativeDates}=require("./scan-engine");
+assert.deepEqual(denomKeys("R.5 ISEWULA AFRIKA 2024"),["5r"]);
+assert.deepEqual(denomKeys("50¢ AFRIKA DZONGA 2024"),["50c"]);
+assert.deepEqual(dateCandidates("Z.A.R. 18 6 92"),[1892]);
+assert.deepEqual(denomKeys("Z.A.R. 18 6 92"),["6d"]);
+assert(hasSouthAfricanLegend("Z. AFRIK. REP."));
+assert.deepEqual(tentativeDates("R5 2O23"),[2023]);
+assert.equal(photoMatch(expanded,[{text:"AFURIKA TSHIPEMBE 2024 50¢"}],[],master).status,"match");
+assert.notEqual(photoMatch(expanded,[{text:"AFURIKA TSHIPEMBE 2O24 50¢"}],[],master).status,"match");
+assert.notEqual(photoMatch(expanded,[{text:"SUID AFRIKA 50C 2024",confidence:12}],[],master).status,"match");
+assert.notEqual(photoMatch(expanded,[{text:"SOUTH AFRICA 2024 50C",side:0,confidence:90},{text:"SOUTH AFRICA 2023 R1",side:1,confidence:90}],[],master).status,"match");
+assert.equal(photoMatch(expanded,[],[{id:"zar-6d",suggested:true,score:.4}],master).status,"review");
+assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[{id:"zar-penny",year:1898,strong:true,score:.99}],master).status,"review");
+assert.equal(PHOTO_REFERENCES.filter(p=>p.benchmark).length,6);
+assert(PHOTO_REFERENCES.filter(p=>p.benchmark).every(p=>p.recognition===false));
+assert(PHOTO_REFERENCES.every(p=>p.year==null||p.year<1961));
+console.log("Passed v0.7 multilingual OCR, conflicting sides, independent test exclusions and permission-aware gallery checks");

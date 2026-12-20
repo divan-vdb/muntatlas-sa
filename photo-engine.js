@@ -65,45 +65,92 @@ function descriptor(c){
  for(let j=0;j<rings;j++){const dist=r*(.12+.75*j/(rings-1));for(let i=0;i<angles;i++){const a=2*Math.PI*i/angles;raw[j*angles+i]=sample(p,c.width/2+Math.cos(a)*dist,c.height/2+Math.sin(a)*dist)}}
  const arr=new Float32Array(raw.length);let energy=0;
  for(let j=1;j<rings-1;j++)for(let i=0;i<angles;i++){const idx=j*angles+i,v=raw[idx]-(raw[j*angles+(i+125)%128]+raw[j*angles+(i+3)%128]+raw[idx-128]+raw[idx+128])/4;arr[idx]=v;energy+=v*v}
- return {arr,energy,rings,angles}
+ // Smooth local relief at several nearby angular samples to compare different
+ // photographs of the same design while preserving the exact-image score.
+ const coarse=new Float32Array(raw.length);let coarseEnergy=0;
+ for(let j=1;j<rings-1;j++){
+  let mean=0;for(let i=0;i<angles;i++)mean+=raw[j*angles+i]/angles;
+  for(let i=0;i<angles;i++){let v=0;for(let k=-3;k<=3;k++)v+=raw[j*angles+(i+k+angles)%angles]/7;
+   v-=mean;coarse[j*angles+i]=v;coarseEnergy+=v*v;
+  }
+ }
+ // Local contrast energy is less sensitive to which direction the light falls.
+ const relief=new Float32Array(raw.length);let reliefEnergy=0;
+ for(let j=2;j<rings-2;j++){
+  let mean=0;
+  for(let i=0;i<angles;i++){let v=0;for(let a=-4;a<=4;a++)for(let b=-1;b<=1;b++)v+=Math.abs(arr[(j+b)*angles+(i+a+angles)%angles])/27;relief[j*angles+i]=v;mean+=v/angles}
+  for(let i=0;i<angles;i++){const k=j*angles+i;relief[k]-=mean;reliefEnergy+=relief[k]*relief[k]}
+ }
+ return {arr,energy,rings,angles,coarse,coarseEnergy,relief,reliefEnergy}
 }
 function compareDescriptors(a,b){
  if(a.energy<1||b.energy<1)return 0;let best=0;const denom=Math.sqrt(a.energy*b.energy);
  for(let shift=0;shift<a.angles;shift++){let sum=0;for(let r=1;r<a.rings-1;r++)for(let i=0;i<a.angles;i++)sum+=a.arr[r*a.angles+i]*b.arr[r*a.angles+(i+shift)%a.angles];best=Math.max(best,sum/denom)}
  return best
 }
+// Coarse correlation proposes candidates only; it never establishes a date.
+function coarseSimilarity(a,b){
+ if(!(a.coarseEnergy>1&&b.coarseEnergy>1))return 0;
+ return compareDescriptors({...a,arr:a.coarse,energy:a.coarseEnergy},{...b,arr:b.coarse,energy:b.coarseEnergy});
+}
+function referenceDescriptor(im,r){
+ const w=r.layout==="pair"?im.naturalWidth/2:im.naturalWidth,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight),rim=r.locateRim?findRim(c):{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5};
+ return {...r,desc:descriptor(cropCircle(c,rim))};
+}
 let referenceCache;
 async function referenceDescriptors(){
- if(!referenceCache)referenceCache=Promise.all(PHOTO_REFERENCES.filter(r=>r.recognition!==false).map(async r=>{try{const im=await decodePhoto(r.file),w=r.layout==="pair"?im.naturalWidth/2:im.naturalWidth,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight);return {...r,desc:descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}))}}catch{return null}})).then(a=>a.filter(Boolean));
+ if(!referenceCache)referenceCache=Promise.all(PHOTO_REFERENCES.filter(r=>r.recognition!==false).map(async r=>{try{return referenceDescriptor(await decodePhoto(r.file),r)}catch{return null}})).then(a=>a.filter(Boolean));
  return referenceCache;
 }
-async function preparePhotoViews(url){
- const img=await decodePhoto(url),wide=img.naturalWidth/img.naturalHeight>=1.72&&img.naturalWidth/img.naturalHeight<=2.3;
- const inputs=wide?[normalizedImage(img,0,0,img.naturalWidth/2,img.naturalHeight),normalizedImage(img,img.naturalWidth/2,0,img.naturalWidth/2,img.naturalHeight)]:[normalizedImage(img)];
- return inputs.map(c=>{const rim=findRim(c),crop=cropCircle(c,rim);return {c,crop,rim,quality:measureQuality(crop,Math.round(rim.r*2)),descriptor:descriptor(crop)}});
+function prepareCanvas(c){
+ const rim=findRim(c),crop=cropCircle(c,rim),direct=descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}));
+ return {c,crop,rim,quality:measureQuality(crop,Math.round(rim.r*2)),descriptor:descriptor(crop),direct};
+}
+function prepareImageViews(img){
+ const wide=img.naturalWidth/img.naturalHeight>=1.72&&img.naturalWidth/img.naturalHeight<=2.3;
+ if(wide){
+  const halves=[normalizedImage(img,0,0,img.naturalWidth/2,img.naturalHeight),normalizedImage(img,img.naturalWidth/2,0,img.naturalWidth/2,img.naturalHeight)];
+  const rims=halves.map(findRim);
+  if(rims.every((r,i)=>r.located&&r.r>=Math.min(halves[i].width,halves[i].height)*.36))return halves.map(prepareCanvas);
+ }
+ return [prepareCanvas(normalizedImage(img))];
+}
+async function preparePhotoViews(url){return prepareImageViews(await decodePhoto(url))}
+function rankVisual(p,refs,side){
+ const byFamily=new Map();
+ for(const r of refs){
+  const fine=Math.max(compareDescriptors(p.descriptor,r.desc),compareDescriptors(p.direct,r.desc));
+  const coarse=coarseSimilarity(p.descriptor,r.desc);
+  const relief=compareDescriptors({...p.descriptor,arr:p.descriptor.relief,energy:p.descriptor.reliefEnergy},{...r.desc,arr:r.desc.relief,energy:r.desc.reliefEnergy});
+  const score=Math.max(fine,.20*fine+.40*coarse+.40*relief);
+  const v={id:r.id,year:fine>=.985?r.year:null,strong:fine>=.985,score,fine,side,source:r.source};
+  const old=byFamily.get(v.id);if(!old||v.score>old.score)byFamily.set(v.id,v);
+ }
+ const ranked=[...byFamily.values()].sort((a,b)=>b.score-a.score);
+ // High resemblance without a uniquely reproduced reference remains a manual
+ // suggestion. Do not automatically attribute a different specimen's year.
+ const first=ranked[0],second=ranked[1];
+ if(first&&first.strong&&(!second||first.fine-second.fine>=.045))return [first,...ranked.slice(1,3).filter(v=>v.score>=.16).map(v=>({...v,year:null,strong:false,suggested:true}))];
+ return ranked.slice(0,3).filter(v=>v.score>=.16).map(v=>({...v,year:null,strong:false,suggested:true}));
 }
 async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
  const check=()=>{if(signal?.aborted)throw new Error("Photo processing cancelled")};
  const photos=[];for(const url of urls){check();photos.push(...await preparePhotoViews(url));check()}
+ onProgress("Comparing reference specimens…",.05);
  const refs=await referenceDescriptors(),visual=[];check();
- for(const p of photos){
-  // Also compare exact central crop when the rim finder locks onto a denticle rather than the edge.
-  const direct=descriptor(cropCircle(p.c,{x:p.c.width/2,y:p.c.height/2,r:Math.min(p.c.width,p.c.height)*.5}));
-  for(const r of refs){const score=Math.max(compareDescriptors(p.descriptor,r.desc),compareDescriptors(direct,r.desc));
-  if(score>=.80)visual.push({id:r.id,year:score>=.985?r.year:null,strong:true,score,source:r.source});
- }}
+ for(const [i,p] of photos.entries()){check();visual.push(...rankVisual(p,refs,i));}
  const readings=[];let worker=null,ocrError=false;
  const stopWorker=()=>{if(worker)try{Promise.resolve(worker.terminate()).catch(()=>{})}catch{}};
  // A strong, close match of the dated reverse is enough to look it up; OCR isn't necessary.
  if(photos.length!==1||!visual.some(v=>v.year)){
   try{
    check();worker=await workerFactory();check();signal?.addEventListener("abort",stopWorker,{once:true});await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
-   const viewBuilders=[p=>enhance(p.crop),p=>enhance(p.c),p=>unwrapRim(p.crop,Math.PI/2),p=>rotatePhoto(p.crop,180),p=>unwrapRim(p.crop,-Math.PI/2)];
+   const viewBuilders=[p=>enhance(p.crop),p=>enhance(p.c),p=>unwrapRim(p.crop,Math.PI/2),p=>rotatePhoto(p.crop,180),p=>unwrapRim(p.crop,-Math.PI/2),p=>enhance(p.crop,true)];
    for(const [j,build] of viewBuilders.entries()){
     for(const [i,p] of photos.entries()){
      check();onProgress("Reading date and denomination…",(j*photos.length+i)/(photos.length*viewBuilders.length));
      await worker.setParameters({tessedit_pageseg_mode:j===2||j===4?"6":"11"});
-     check();const result=await worker.recognize(build(p));check();if(result.data.text.trim())readings.push({text:result.data.text,confidence:result.data.confidence});
+     check();const result=await worker.recognize(build(p));check();if(result.data.text.trim())readings.push({text:result.data.text,confidence:result.data.confidence,side:i,pass:j});
     }
     // Test all provided sides before an early exit. The recognition engine is deliberately
     // conservative about missing dates and ambiguous denominations.
@@ -114,4 +161,4 @@ async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
  }
  check();return {readings,visual,quality:photos.map(p=>p.quality),ocrError};
 }
-if(typeof module!=="undefined")module.exports={compareDescriptors};
+if(typeof module!=="undefined")module.exports={compareDescriptors,referenceDescriptor,prepareImageViews,rankVisual,prepareCanvas,normalizedImage,enhance,unwrapRim,rotatePhoto};

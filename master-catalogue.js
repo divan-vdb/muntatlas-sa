@@ -34,6 +34,8 @@ function buildMaster(rows,mintages,mintageSources,sources,photos=[]){
   const prior=byKey.get(key);const status=prior?.status==="documented"?"documented":id.startsWith("kr-")&&y<2000?"production":"documented";
   put(c,y,status,[mintageSources[r.source]?.[1]].filter(Boolean),r.note||"Published production figures. Verify finish and variety.");
  }
+ // Off-site dated photograph used as documentary evidence, not reproduced.
+ put(families.get("kr-1oz"),1975,"documented",["https://commons.wikimedia.org/wiki/File:1975_1_oz_krugerrand_obverse.jpg"],"Externally hosted dated specimen; verify finish and authenticity.");
  for(const p of photos){if(p.year)put(families.get(p.id),p.year,"documented",[p.source],"Dated photographic specimen; exact authenticity, finish and attribution require verification.")}
  const variants=[
  ["burgers",1874,"fine-beard","Fine beard","zarGold"],["burgers",1874,"coarse-beard","Coarse beard","zarGold"],

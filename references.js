@@ -30,5 +30,13 @@ const PHOTO_REFERENCES=[
  ["union-farthing", 1944, "ref-farthing-1944.webp", 0, "single", "1944_South_African_farthing_reverse.jpg", "Slashme", "CC BY-SA 3.0", false, true],
  ["union-sovereign", 1927, "ref-sovereign-1927.webp", 0, "single", "South_African_Sovereign.jpg", "Snd3054", "CC0 1.0", false, false],
  ["second-r1-silver", 1966, "ref-rand-silver-1966.webp", 0, "single", "1966-Sud-Africa-1-Rand-r.jpg", "Albertomos", "CC BY-SA 4.0", false, false]
-].map(([id,year,file,side,layout,title,author,license,uniqueDesign=false,recognition=true])=>({id,year,file,side,layout,source:commons+encodeURIComponent(title),author,license,licenseURL:licenseURL[license],uniqueDesign,recognition,modified:file.endsWith(".webp")}));
+].filter(([id,year])=>year==null||year<1961).map(([id,year,file,side,layout,title,author,license,uniqueDesign=false,recognition=true])=>({id,year,file,side,layout,source:commons+encodeURIComponent(title),author,license,licenseURL:licenseURL[license],uniqueDesign,recognition,modified:file.endsWith(".webp")}));
+// Both sides of a single museum specimen; only the dated reverse is indexed.
+const MV_SPECIMENS = [["zar-1s", 1893, 67196, false], ["zar-1s", 1896, 67198, false], ["zar-1s", 1897, 67203, true], ["zar-penny", 1892, 67215, false], ["zar-penny", 1898, 67216, true], ["zar-pond", 1892, 62522, false], ["zar-pond", 1893, 56883, true], ["zar-pond", 1896, 67882, false], ["zar-halfpond", 1894, 65118, false], ["zar-halfpond", 1897, 65119, true], ["zar-2s6d", 1892, 72246, false], ["zar-5s", 1892, 62603, false], ["zar-2s6d", 1896, 67187, true], ["zar-6d", 1892, 54002, false], ["zar-6d", 1894, 67205, true], ["zar-3d", 1897, 67213, false], ["union-penny", 1923, 67884, false], ["union-2s6d", 1923, 54817, false], ["union-1s", 1923, 83472, false]];
+for(const [id,year,item,benchmark] of MV_SPECIMENS) PHOTO_REFERENCES.push({
+ id,year,file:"ref-mv-"+item+".webp",side:1,layout:"pair",
+ source:"https://collections.museumsvictoria.com.au/items/"+item,
+ author:"Justine Philip / Museums Victoria",license:"CC BY 4.0",licenseURL:"https://creativecommons.org/licenses/by/4.0/",
+ modified:true,recognition:!benchmark,benchmark,locateRim:true
+});
 if(typeof module!=="undefined")module.exports={PHOTO_REFERENCES};
