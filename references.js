@@ -14,6 +14,13 @@ const PHOTO_REFERENCES=[
  ["griqua-ten",null,"ref-griqua-ten.webp",0,"pair","Griqua_10.png","Derick Rabe","CC BY-SA 4.0"],
  ["griqua-quarter",null,"ref-griqua-quarter.webp",0,"pair","GT12.png","Derick Rabe","CC BY-SA 4.0"],
  ["griqua-half",null,"ref-griqua-half.webp",0,"pair","GT2.png","Derick Rabe","CC BY-SA 4.0"],
- ["griqua-five",null,"ref-griqua-five.webp",1,"pair","GT5.png","Derick Rabe","CC BY-SA 4.0"]
-].map(([id,year,file,side,layout,title,author,license,uniqueDesign=false])=>({id,year,file,side,layout,source:commons+encodeURIComponent(title),author,license,licenseURL:licenseURL[license],uniqueDesign,modified:file.endsWith(".webp")}));
+ ["griqua-five",null,"ref-griqua-five.webp",1,"pair","GT5.png","Derick Rabe","CC BY-SA 4.0"],
+
+ ["zar-1s",1897,"ref-zar-shilling-1897.webp",1,"pair","Shilling_of_the_South_African_Republic_(Transvaal),_1897.jpg","Петров Эдуард","CC BY-SA 4.0"],
+ ["union-farthing",1939,"ref-farthing-1939.webp",0,"single","1939_South_African_farthing_reverse.jpg","Slashme","CC BY-SA 3.0"],
+ ["kr-1oz",1975,"ref-kr-1975-dated.webp",0,"single","1975_1_oz_krugerrand_obverse.jpg","Slashme","CC0 1.0"],
+ ["kr-1oz",1975,"ref-kr-1975.webp",0,"single","1975_1_oz_krugerrand_reverse.jpg","Slashme","CC0 1.0",false,false],
+ ["first-10",1962,"ref-first-10-1962-obv.webp",0,"single","1962_South_African_10_Cent_Coin_featuring_Jan_van_Riebeeck.png","Pedalsnake","CC0 1.0",false,false],
+ ["kr-silver",2022,"ref-kr-silver-2022-obv.webp",0,"single","2022_South_Africa_1_oz_Silver_Krugerrand_Obverse.jpg","Bruxton","CC BY-SA 4.0",false,false]
+].map(([id,year,file,side,layout,title,author,license,uniqueDesign=false,recognition=true])=>({id,year,file,side,layout,source:commons+encodeURIComponent(title),author,license,licenseURL:licenseURL[license],uniqueDesign,recognition,modified:file.endsWith(".webp")}));
 if(typeof module!=="undefined")module.exports={PHOTO_REFERENCES};

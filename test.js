@@ -83,6 +83,7 @@ assert.equal((guideMarkup().match(/canvas class=/g)||[]).length,13);
 console.log("Passed consent version, separate photo permission, withdrawal and all visual grade bands");
 
 const {PHOTO_REFERENCES}=require("./references"),{buildMaster}=require("./master-catalogue"),fs=require("node:fs");
+require("./evidence-2026").applyEvidence(expanded,extendedSources,MINTAGES,MINTAGE_SOURCES);
 const master=buildMaster(expanded,MINTAGES,MINTAGE_SOURCES,extendedSources,PHOTO_REFERENCES);
 assert.equal(new Set(expanded.map(c=>c.id)).size,expanded.length);
 for(const c of expanded){assert(c.from<=c.to,c.id);assert(c.sources.every(s=>extendedSources[s]),c.id);assert(denominationKey(c),c.id);}
@@ -99,6 +100,31 @@ assert.equal(master.lookup("cheetah26-kg-g",2026).editionLimit,10);
 assert.equal(mintageFor("cheetah26-kg-g",2026),null);
 assert.equal(saleRoutes(expanded.find(c=>c.id==="cheetah26-kg-g")).kind,"specialist");
 assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 1 PENNY 1925"}],[],master).status,"retry");
-assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[],master).status,"review");
+assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[],master).status,"match");
 assert.equal(photoMatch(expanded,[],[{id:"union-5s",year:1952,strong:true}],master).status,"match");
 console.log("Expanded evidence index passed:",JSON.stringify(master.stats),master.issues.length,"total searchable records");
+
+const {COMPARABLE_SALES,comparableEvidence,gradeBand}=require("./comparables");
+const date=new Date("2026-12-20T00:00:00Z");
+assert.equal(gradeBand("MS62 BN"),"MS60");
+assert.equal(gradeBand("PR68"),"MS67");
+assert.equal(new Set(COMPARABLE_SALES.map(s=>s.url)).size,COMPARABLE_SALES.length);
+for(const s of COMPARABLE_SALES){assert(master.confirmed(master.lookup(s.family,s.year)));assert(s.price>0&&s.url.startsWith("https://"));assert(gradeBand(s.grade));}
+const local=comparableEvidence("zar-penny",1898,"MS60","Circulation strike",false,date);
+assert.deepEqual(local.ranges,[{label:"MS62 BN · NGC",low:505,high:630,count:2}]);
+assert.equal(comparableEvidence("zar-penny",1898,"MS60","Circulation strike",true,date).ranges.length,0);
+assert.equal(comparableEvidence("zar-penny",1898,"MS60","unknown",false,date).matched.length,0);
+assert.equal(comparableEvidence("zar-penny",1897,"MS60","Circulation strike",false,date).all.length,0);
+assert.equal(comparableEvidence("union-5s",1952,"MS67","Prooflike",false,date).matched.length,2);
+assert.equal(comparableEvidence("union-5s",1952,"MS67","Prooflike",false,date).ranges.length,0);
+assert.equal(master.lookup("union-farthing",1927).status,"excluded");
+assert.equal(master.lookup("zar-pond",1899).status,"excluded");
+assert(master.confirmed(master.lookup("union-farthing",1926)));
+assert.equal(MINTAGES["union-farthing:1926"].rows[0][1],16);
+assert(master.confirmed(master.lookup("kr-twentieth",2024)));
+assert(master.confirmed(master.lookup("third-r5",2018)));
+assert(master.confirmed(master.lookup("union-pattern-1s",1934)));
+assert.equal(expanded.find(c=>c.id==="union-pattern-1s").metal,"Copper-nickel");
+assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[{id:"zar-penny",year:1898,strong:true,score:.99}],master).candidates[0].coin.id,"third-5");
+assert(master.stats.windows<364);
+console.log("Passed historical exclusions, proof distinction, new issues, OCR/visual conflicts and currency/grade/finish-safe comparable sales:",COMPARABLE_SALES.length);

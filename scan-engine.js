@@ -40,12 +40,12 @@ const GENERIC_COIN_WORDS=new Set(["south","africa","suid","afrika","coin","coins
 function photoMatch(rows,readings,visual=[],master=null){
  const text=readings.map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
  const dates=dateCandidates(text),keys=denomKeys(text),terms=new Set(coinWords(text));
- const trustedVisual=visual.filter(v=>v.strong&&rows.some(c=>c.id===v.id));
+ const trustedVisual=visual.filter(v=>v.strong&&rows.some(c=>c.id===v.id)).sort((a,b)=>(b.score||0)-(a.score||0));
  const hits=rows.map(c=>{
   const k=denominationKey(c),hasDenom=keys.includes(k),fits=dates.filter(y=>y>=c.from&&y<=c.to&&master?.lookup(c.id,y)?.status!=="excluded");
   const vr=trustedVisual.find(v=>v.id===c.id);
-  if(keys.length&&!hasDenom&&!vr)return null;
-  if(dates.length&&!fits.length&&!vr)return null;
+  if(keys.length&&!hasDenom)return null;
+  if(dates.length&&!fits.length)return null;
   const distinctive=[...new Set(coinWords(c.aliases+" "+c.design+" "+c.denom))].filter(w=>!GENERIC_COIN_WORDS.has(w)&&terms.has(w));
   const n=distinctive.length;
   if(!hasDenom&&!n&&!vr)return null;

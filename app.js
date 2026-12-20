@@ -128,7 +128,7 @@ $("match").onclick=()=>{renderMatches();if(window.matchMedia("(max-width: 820px)
 let catalogueLimit=48;
 const issueBadge=r=>ISSUE_LABELS[r?.status]||"Year unverified";
 const byFamily=new Map(coins.map(c=>[c.id,c]));
-function coverStats(){const k=MASTER.stats;$("coverageStats").innerHTML=[[k.documented,"Dated records"],[k.variants,"Named varieties"],[k.mintages,"Mintage records"],[k.photos,"Licensed specimens"],[k.families,"Type families"],[k.windows,"Unverified slots"]].map(([v,l])=>'<div><b>'+countFmt(v)+'</b><span>'+esc(l)+'</span></div>').join("")}
+function coverStats(){const k=MASTER.stats;$("coverageStats").innerHTML=[[k.documented,"Dated records"],[k.variants,"Named varieties"],[k.mintages,"Production / sales records"],[k.photos,"Licensed specimens"],[k.families,"Type families"],[COMPARABLE_SALES.length,"Reported sales"],[k.windows,"Unverified slots"],[k.excluded,"Excluded dates"]].map(([v,l])=>'<div><b>'+countFmt(v)+'</b><span>'+esc(l)+'</span></div>').join("")}
 coverStats();
 function thumb(c){const p=PHOTO_REFERENCES.find(x=>x.id===c.id);return p?'<span class="specimen-thumb"><img src="'+esc(p.file)+'" alt="" loading="lazy"></span>':disc(c)}
 function renderCatalogue(reset=true){
@@ -137,7 +137,8 @@ function renderCatalogue(reset=true){
  const filtered=mode==="family"?coins.filter(c=>matches(c,y,era,q)).map(c=>({c,r:null})):MASTER.issues.filter(r=>{
   if(mode==="documented"&&!["documented","product","variant","production"].includes(r.status))return false;
   if(mode==="historical"&&!["historical","undated"].includes(r.status))return false;
-  if(mode==="gaps"&&!["window","excluded"].includes(r.status))return false;
+  if(mode==="gaps"&&r.status!=="window")return false;
+  if(mode==="excluded"&&r.status!=="excluded")return false;
   const c=byFamily.get(r.family);
   return (!y||r.year===y||r.year===null&&y>=c.from&&y<=c.to)&&(!era||c.era===era)&&(!q||norm([c.denom,c.aliases,c.design,c.id,r.variant,r.year].join(" ")).includes(q));
  }).map(r=>({r,c:byFamily.get(r.family)}));
@@ -186,6 +187,7 @@ function openCoin(c,year,scanInfo=null){
  <label class="consent-check damage-check"><input id="problems" type="checkbox"><span>My coin shows cleaning, scratches, corrosion, holes or other damage.</span></label>
  <p class="small muted">A shiny coin is not necessarily uncirculated. Disclose all known damage; choose Not sure if you cannot assess wear.</p></section>
  <div id="valuation" class="valuebox" aria-live="polite"></div>
+ <section id="comparables" class="research-section" hidden></section>
  <section id="mintage" class="research-section" aria-live="polite"></section>
  <div class="factgrid"><div class="fact"><small>Composition</small><b>${esc(c.metal)}</b></div><div class="fact"><small>Nominal denomination</small><b>${c.face!=null?fmt(c.face):esc(c.denom)}</b></div><div class="fact"><small>Mass (reference)</small><b>${c.weight?c.weight+" g":"Not verified"}</b></div><div class="fact"><small>Diameter (reference)</small><b>${c.diameter?c.diameter+" mm":"Not verified"}</b></div></div>
  <p class="notice">${esc(c.note||"Type-level reference. Verify the exact annual issue, variety and mint before selling.")}</p>
@@ -194,20 +196,27 @@ function openCoin(c,year,scanInfo=null){
  <label>My own estimated value (ZAR, optional)<input id="ownvalue" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave blank if unknown"></label>
  <label class="consent-check save-check"><input id="saveConsent" type="checkbox"><span>Save this coin record and my entered information privately in this browser. No photos will be retained.</span></label>
  <div class="actions"><button id="savecoin" class="primary" disabled>Save to my collection</button><span id="savestatus" role="status"></span></div>
- <h3>References</h3><ul>${c.sources.map(k=>`<li><a href="${esc(SOURCES[k].url)}" target="_blank" rel="noopener noreferrer">${esc(SOURCES[k].name)}</a></li>`).join("")}</ul><p class="small muted">For independent comparison: <a href="${SOURCES.ngc.url}" target="_blank" rel="noopener noreferrer">NGC World Coin Price Guide</a>. No grade-specific or live sales feed.</p>`;
+ <h3>References</h3><ul>${c.sources.map(k=>`<li><a href="${esc(SOURCES[k].url)}" target="_blank" rel="noopener noreferrer">${esc(SOURCES[k].name)}</a></li>`).join("")}</ul><p class="small muted">For independent comparison: <a href="${SOURCES.ngc.url}" target="_blank" rel="noopener noreferrer">NGC World Coin Price Guide</a>. Published comparable sales are individual historical results, not a live feed.</p>`;
  function value(){
   const y=Number($("dy").value),valid=Number.isInteger(y)&&y>=c.from&&y<=c.to,g=chosenGrade($("grade").value);
   if(scanInfo){const b=d.querySelector(".photo-assessment>div:first-child b");if(b)b.textContent=valid?String(y):"Needs confirmation"}
-  renderIssue(c,valid?y:null);renderMintage(c,valid?y:null);const verified=valid&&MASTER.confirmed(MASTER.lookup(c.id,y));const q=verified?quotedPrice(c.id,y,DEALER_QUOTES):null;
-  const ready=!!g&&verified&&hasConsent(policy);
-  $("selling").hidden=!ready;if($("metalBlock"))$("metalBlock").hidden=!ready;
+  renderIssue(c,valid?y:null);renderMintage(c,valid?y:null);const verified=valid&&MASTER.confirmed(MASTER.lookup(c.id,y));const issue=MASTER.lookup(c.id,y),proofOnly=PROOF_ONLY.some(([id,date])=>id===c.id&&date===y),finishOK=!proofOnly||$("finish").value==="Proof"||$("finish").value==="unknown";const q=verified&&!proofOnly&&["unknown","Circulation strike"].includes($("finish").value)?quotedPrice(c.id,y,DEALER_QUOTES):null;
+  const ready=!!g&&verified&&finishOK&&hasConsent(policy);
+  $("selling").hidden=!ready;$("comparables").hidden=!ready;if($("metalBlock"))$("metalBlock").hidden=!ready;
   $("savecoin").disabled=!ready||!$("saveConsent").checked;
-  if(!ready){$("valuation").innerHTML='<p>Indicative value</p><strong>Awaiting confirmation</strong><p>'+(!valid?"Confirm the coin year. ":!verified?"This issue year is not yet documented; valuation is withheld until verified. ":"")+'Select your honest grade or Not sure to see the available price evidence.</p>';return}
+  if(!ready){$("valuation").innerHTML='<p>Indicative value</p><strong>Awaiting confirmation</strong><p>'+(!valid?"Confirm the coin year. ":!verified?"This issue year is not yet documented; valuation is withheld until verified. ":"")+' '+(!finishOK?"This date is recorded as proof-only. Recheck the finish and date. ":"")+'Select your honest grade or Not sure to see the available price evidence.</p>';return}
   renderSelling(c,q);
   const modern=saleRoutes(c,q).kind==="modern";
+  const grade=$("grade").value,finish=$("finish").value,damage=$("problems").checked;
+  const sales=comparableEvidence(c.id,y,grade,finish,damage);
+  const displaySales=(list)=>list.map(s=>'<article class="sale-comparable"><div><b>'+esc(s.grade+' · '+s.grading)+'</b><small>'+esc(s.finish+' · '+s.date+' · '+s.venue)+'</small><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">View closed lot ↗</a></div><strong>'+esc(s.currency==="ZAR"?fmt(s.price):s.currency+" "+s.price.toFixed(2))+'</strong></article>').join("");
+  const other=sales.all.filter(s=>!sales.matched.includes(s));
+  $("comparables").innerHTML='<h3>Comparable reported sales</h3><p class="small muted">Individual certified-grade listings and auction results, in their original currency. Bob Shop entries are marketplace-reported sales; payment and certification are not independently verified. Prices do not represent net seller proceeds; buyer premiums and shipping can differ.</p>'+(!sales.all.length?'<p class="notice">No closed-lot evidence has been recorded for this exact issue.</p>':(damage?'<p class="notice">Declared damage: no numeric comparable range will be assumed.</p>':"")+(finish==="unknown"?'<p class="notice">Select the known finish to filter comparable grades. Proof and circulation results must not be combined.</p>':"")+(sales.matched.length?'<h4>Selected grade band and finish</h4>'+displaySales(sales.matched):'<p class="small">No matching grade and finish in the recorded sample.</p>')+(other.length?'<details class="other-sales"><summary>Other grades or finishes ('+other.length+')</summary>'+displaySales(other)+'</details>':""))+'<p class="research-note">Certified examples are not interchangeable with raw self-graded coins. Different varieties, colour, quality and dates can produce materially different prices.</p>';
+
   const warning='<p class="value-disclaimer"><b>ESTIMATES ONLY.</b> Verify authenticity, grade and value with an independent, reputable professional before buying or selling.</p>';
   const evidence=q?`<p>Documented dealer buying indication</p><strong>${fmt(q[3])}${q[4]!==q[3]?" – "+fmt(q[4]):""}</strong><p>23 Feb 2026 · Standard-quality buying indication; not grade-specific, not a confirmed offer or recent auction result. <a href="${SOURCES.price.url}" target="_blank" rel="noopener noreferrer">View source</a>.</p>`:modern?`<p>Nominal face value</p><strong>${fmt(c.face)}</strong><p>Ordinary circulation coins normally have no collector premium. No distinct collectible valuation has been verified for this issue.</p>`:`<p>Sourced collector valuation</p><strong>Not available</strong><p>No matching sourced price for this selected year. ${c.face!=null?"Nominal denomination: "+fmt(c.face)+". ":""}Compare completed sales or seek a qualified appraisal.</p>`;
-  $("valuation").innerHTML=warning+evidence+`<p class="valuation-grade">Self-assessed condition: ${esc(g)}. No verified grade-specific price adjustment available.${$("problems").checked?" Declared damage or cleaning may materially lower the price; the indication is not adjusted.":""}</p>`;
+  const rangeEvidence=sales.ranges.length?sales.ranges.map(a=>'<p>Recent reported sales · '+esc(a.label)+'</p><strong>'+fmt(a.low)+(a.high===a.low?'':' – '+fmt(a.high))+'</strong><p>'+a.count+' closed lots in the past three years; comparison only, not an appraisal of your coin.</p>').join("")+'<hr class="sale-divider">':"";
+  $("valuation").innerHTML=warning+rangeEvidence+evidence+`<p class="valuation-grade">Self-assessed condition: ${esc(g)}. Reported sale ranges are certified examples only; they are not automatic grade adjustments.${$("problems").checked?" Declared damage or cleaning may materially lower the price; the indication is not adjusted.":""}</p>`;
  }
  $("dy").oninput=value;$("grade").onchange=value;$("finish").onchange=value;$("problems").onchange=value;$("saveConsent").onchange=value;
  $("openGrades").onclick=()=>{$("gradeDialog").showModal();$("gradeDialog").scrollTop=0};

@@ -14,3 +14,17 @@ Reference photos are authentic specimens. WebP images have been resized/converte
 - **ref-griqua-quarter.webp** — Derick Rabe · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:GT12.png)
 - **ref-griqua-half.webp** — Derick Rabe · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:GT2.png)
 - **ref-griqua-five.webp** — Derick Rabe · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:GT5.png)
+
+- **ref-zar-shilling-1897.webp** — Петров Эдуард · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:Shilling_of_the_South_African_Republic_(Transvaal)%2C_1897.jpg)
+
+- **ref-farthing-1939.webp** — Slashme · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [source](https://commons.wikimedia.org/wiki/File:1939_South_African_farthing_reverse.jpg)
+
+- **ref-kr-1975-dated.webp** — Slashme · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [source](https://commons.wikimedia.org/wiki/File:1975_1_oz_krugerrand_obverse.jpg)
+
+- **ref-kr-1975.webp** — Slashme · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [source](https://commons.wikimedia.org/wiki/File:1975_1_oz_krugerrand_reverse.jpg) · Gallery only (shared portrait, no dated denomination).
+
+- **ref-first-10-1962-obv.webp** — Pedalsnake · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [source](https://commons.wikimedia.org/wiki/File:1962_South_African_10_Cent_Coin_featuring_Jan_van_Riebeeck.png) · Gallery only (shared portrait, no dated denomination).
+
+- **ref-kr-silver-2022-obv.webp** — Bruxton · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [source](https://commons.wikimedia.org/wiki/File:2022_South_Africa_1_oz_Silver_Krugerrand_Obverse.jpg) · Gallery only (shared portrait, no dated denomination).
+
+The Wikimedia 1975 Krugerrand filenames label the sides in reverse; MuntAtlas uses the visibly dated springbok side for recognition.

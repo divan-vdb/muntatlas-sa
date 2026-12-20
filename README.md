@@ -27,3 +27,12 @@ The estimate acknowledgement is mandatory before showing a coin valuation and se
 - The public Catalogue page exports the whole evidence index as CSV with status, citation URLs, edition limits and caveats. Unverified year slots are research tasks, not proven coin issues.
 - The scan engine confirms dated matches only against documented issue/product records. It requests review for ambiguities and withholds unsupported valuations. No account or remote image storage; all prior consent and self-assessment controls remain.
 - Not complete: historic foreign mint/date lists, many exact commemorative product formats, errors, language/die varieties, proof/circulation splits, photos and condition-specific sales evidence still need sourcing.
+
+### v0.5 — archival evidence and comparable sales (20 December 2026)
+
+- Added page-specific historical handbook production references and separated proof-only/non-issue dates from circulation issues. Historic print figures may include proofs and are not audited mint returns. Previously sourced records take precedence.
+- Extended dated decimal, presidential, pattern and Krugerrand references, including official product listings and individually scoped declared product sales. Product sales, edition limits, production and current circulating quantities are not interchangeable.
+- Added individual reported closed-lot results; use the date, exact grade/designation, grading service and finish. A ZAR comparison range needs at least two matching sales within three years, and is withheld for damage or unknown finish. International results stay in their original currency. A marketplace's reported sold result is not confirmation of payment or authentication.
+- Added six credited specimen photographs; shared, undated portrait sides are gallery-only, not recognition inputs. OCR denomination/date evidence takes priority over conflicting visual candidates.
+- Remaining research slots are explicitly visible in the Catalogue. The broad series-level targets are not a count of every missing collectible design. Photo coverage and sales coverage remain a limited reference set, not a complete trained model.
+- Run `node test.js` to validate the catalogue, consent, grading, recognition logic and comparable-sales filters.

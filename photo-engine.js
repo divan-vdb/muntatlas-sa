@@ -74,7 +74,7 @@ function compareDescriptors(a,b){
 }
 let referenceCache;
 async function referenceDescriptors(){
- if(!referenceCache)referenceCache=Promise.all(PHOTO_REFERENCES.map(async r=>{try{const im=await decodePhoto(r.file),w=r.layout==="pair"?im.naturalWidth/2:im.naturalWidth,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight);return {...r,desc:descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}))}}catch{return null}})).then(a=>a.filter(Boolean));
+ if(!referenceCache)referenceCache=Promise.all(PHOTO_REFERENCES.filter(r=>r.recognition!==false).map(async r=>{try{const im=await decodePhoto(r.file),w=r.layout==="pair"?im.naturalWidth/2:im.naturalWidth,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight);return {...r,desc:descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}))}}catch{return null}})).then(a=>a.filter(Boolean));
  return referenceCache;
 }
 async function preparePhotoViews(url){
