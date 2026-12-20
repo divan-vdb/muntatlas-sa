@@ -9,7 +9,7 @@ function normalizedDenomText(raw){
 function denomKeys(raw){
  const t=normalizedDenomText(raw),found=new Set();
  // Explicit currency markers, never infer value merely from a random digit.
- const re=/(?:^|\s)(1\/50|1\/20|1\/10|1\/4|1\/2|2\.5|50|20|10|6|5|3|2|1)\s*(krugerrand|oz|ounce|pond|pound|penn(?:y|ies)|pence|shillings?|sent(?:e)?|cents?|rand|r\b|c\b|d\b|s\b)(?=\s|\.|$)/g;
+ const re=/(?:^|\s)(1\/50|1\/20|1\/10|1\/4|1\/2|2\.5|1000|500|200|100|50|25|20|10|6|5|3|2|1)\s*(krugerrand|oz|ounce|pond|pound|penn(?:y|ies)|pence|shillings?|sent(?:e)?|cents?|rand|r\b|c\b|d\b|s\b)(?=\s|\.|$)/g;
  for(const m of t.matchAll(re)){
   let u=m[2],n=m[1];if(u==="krugerrand")continue;
   if(/^(oz|ounce)$/.test(u))u="oz";
@@ -19,7 +19,7 @@ function denomKeys(raw){
   else if(/^(shilling|s$)/.test(u))u="s";
   found.add(n+u);
  }
- for(const m of t.matchAll(/\br\s*(50|20|10|5|2|1)\b/g))found.add(m[1]+"r");
+ for(const m of t.matchAll(/\br\s*(1000|500|200|100|50|25|20|10|5|2|1)\b/g))found.add(m[1]+"r");
  if(/\b2\s*s\s*6\s*d\b|\b2\s*shillings?\s*6\s*pence\b|\bhalf\s*crown\b|\bhalfcrown\b/.test(cleanCoinText(raw))){found.delete("2s");found.delete("6d");found.add("2.5s")}
  if(/\b(?:halfpenny|half penny)\b/.test(cleanCoinText(raw)))found.add("1/2d");
  if(/\bfarthing\b/.test(t))found.add("1/4d");
@@ -30,19 +30,19 @@ function denomKeys(raw){
  if(/\bkrugerrand\b/.test(t)&&/\b(?:fyngoud|fine gold|pure gold)\b/.test(t)&&/\b1\s*oz\b/.test(t))found.add("1oz");
  return [...found];
 }
-function denominationKey(c){if(c.id==="colonial-voc")return "duit";return denomKeys(c.denom)[0]||null}
+function denominationKey(c){if(c.denomKey)return c.denomKey;if(c.id==="colonial-voc")return "duit";return denomKeys(c.denom)[0]||null}
 function dateCandidates(raw){
  const t=String(raw||"").replace(/\b(1[6789]|20)\s+(\d{2})\b/g,"$1$2"),m=t.match(/\b(?:1[6789]\d{2}|20[012]\d)\b/g)||[];
  return [...new Set(m.map(Number).filter(y=>y>=1652&&y<=2026))];
 }
 function coinWords(raw){return cleanCoinText(raw).split(" ").filter(w=>w.length>=3&&!/^[0-9./]+$/.test(w))}
 const GENERIC_COIN_WORDS=new Set(["south","africa","suid","afrika","coin","coins","rand","cent","cents","penny","pence","shilling","shillings","pound","pond","gold","silver","nickel","bronze","metal","bimetal","copper","one","two","three","five","six","ten","twenty","fifty","fine","years","year","portrait","design","commemoration","commemorative","reverse","obverse","family","varies","first","decimal","series","and","the","from","for","with","rex","regina","quarter","half"]);
-function photoMatch(rows,readings,visual=[]){
+function photoMatch(rows,readings,visual=[],master=null){
  const text=readings.map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
  const dates=dateCandidates(text),keys=denomKeys(text),terms=new Set(coinWords(text));
  const trustedVisual=visual.filter(v=>v.strong&&rows.some(c=>c.id===v.id));
  const hits=rows.map(c=>{
-  const k=denominationKey(c),hasDenom=keys.includes(k),fits=dates.filter(y=>y>=c.from&&y<=c.to);
+  const k=denominationKey(c),hasDenom=keys.includes(k),fits=dates.filter(y=>y>=c.from&&y<=c.to&&master?.lookup(c.id,y)?.status!=="excluded");
   const vr=trustedVisual.find(v=>v.id===c.id);
   if(keys.length&&!hasDenom&&!vr)return null;
   if(dates.length&&!fits.length&&!vr)return null;
@@ -51,15 +51,16 @@ function photoMatch(rows,readings,visual=[]){
   if(!hasDenom&&!n&&!vr)return null;
   let y=fits.length===1?fits[0]:null;
   if(vr&&vr.year&&(!dates.length||dates.includes(vr.year)))y=vr.year;
-  const score=(hasDenom?8:0)+(y?6:0)+Math.min(10,n*3)+(vr?25:0);
-  return {coin:c,year:y,score,hasDenom,visuallyMatched:!!vr,distinctive,reasons:[...(hasDenom?["Denomination read from photo"]:[]),...(y?["Year matches catalogue"]:[]),...(vr?["Close visual reference match"]:[]),...(n?["Matching design or inscription: "+distinctive.join(", ")]:[])]};
+  const evidence=y&&master?.lookup(c.id,y),verified=master?master.confirmed(evidence):true;
+  const score=(hasDenom?8:0)+(y?6:0)+(verified&&y?4:0)+Math.min(10,n*3)+(vr?25:0);
+  return {coin:c,year:y,score,verified,hasDenom,visuallyMatched:!!vr,distinctive,reasons:[...(hasDenom?["Denomination read from photo"]:[]),...(y?[verified?"Documented issue year":"Year within unverified research window"]:[]),...(vr?["Close visual reference match"]:[]),...(n?["Matching design or inscription: "+distinctive.join(", ")]:[])]};
  }).filter(Boolean).sort((a,b)=>b.score-a.score);
  const first=hits[0],second=hits[1],unique=first&&(!second||first.score-second.score>=3);
  // Do not silently promote a commemorative or one-year family from a date alone.
  // A detected denomination and exact date must accompany an unambiguous type,
  // or a strong photographic reference with its known date.
  const sa=/\b(?:south\s+africa|suid\s+afrika|suidafrika|zuid\s+afrik|z\s*a\s*r|krugerrand|griqua\s+town)\b/i.test(cleanCoinText(text));
- const confirmed=!!(first&&unique&&first.year&&keys.length<=1&&(first.visuallyMatched||(first.hasDenom&&(sa||first.coin.era==="zar"&&first.distinctive.some(w=>["kruger","zar","veldpond","burgers"].includes(w))||first.coin.id.startsWith("r5-")&&first.distinctive.length>0||first.coin.id.startsWith("kr-")&&first.distinctive.includes("krugerrand")||/^(?:1\/\d+|\d+(?:\.\d+)?)r$/.test(denominationKey(first.coin))&&first.coin.era!=="collectible"&&!first.coin.id.startsWith("r5-")))));
+ const confirmed=!!(first&&unique&&first.year&&first.verified&&keys.length<=1&&(first.visuallyMatched||(first.hasDenom&&(sa||first.coin.era==="zar"&&first.distinctive.some(w=>["kruger","zar","veldpond","burgers"].includes(w))||first.coin.id.startsWith("r5-")&&first.distinctive.length>0||first.coin.id.startsWith("kr-")&&first.distinctive.includes("krugerrand")))));
  return {status:confirmed?"match":hits.length?"review":"retry",candidates:hits.slice(0,8),dates,keys,text};
 }
 function photoQuality(readings){

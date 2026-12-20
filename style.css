@@ -391,3 +391,24 @@ footer{background:var(--green-deep);color:#c9d2cb}
  .collection-buttons button{flex:1 1 140px}
  .policy-content{overflow-wrap:anywhere}
 }
+
+/* Issue archive: compact responsive evidence ledger */
+.coverage-panel{background:#eef1ef;border:1px solid #d6ddd9;border-radius:14px;padding:18px;margin:0 0 20px}
+.coverage-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.coverage-stats div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.coverage-stats b{font-size:clamp(1.25rem,3.2vw,1.9rem);color:#173d32;font-variant-numeric:tabular-nums}
+.coverage-stats span{font-size:.77rem;color:#4f6058}
+.coverage-panel p{margin:14px 0 0}
+.catalogue-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:16px 0;flex-wrap:wrap}
+.specimen-thumb{width:58px;height:58px;flex:none;display:grid;place-items:center;background:#ecefeb;border-radius:50%;overflow:hidden}
+.specimen-thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.issue-confirmed{color:#1d5847!important;background:#e3eee7!important}
+.issue-review{color:#782c35!important;background:#f5e6e7!important}
+.more-results{display:block;margin:20px auto}
+.more-results[hidden]{display:none}
+.specimen-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.specimen-gallery figure{margin:0;background:#f4f5f3;border:1px solid #dbe0dc;border-radius:10px;overflow:hidden}
+.specimen-gallery img{width:100%;height:130px;object-fit:contain;padding:7px;box-sizing:border-box}
+.specimen-gallery figcaption{padding:8px;font-size:.7rem;line-height:1.45;overflow-wrap:anywhere}
+#issueEvidence ul{font-size:.82rem;overflow-wrap:anywhere}
+@media(max-width:680px){.coverage-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.coverage-panel{padding:14px}.catalogue-toolbar button{min-height:44px}.specimen-gallery{grid-template-columns:1fr 1fr}.specimen-gallery img{height:105px}}

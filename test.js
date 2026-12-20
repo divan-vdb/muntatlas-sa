@@ -9,7 +9,8 @@ assert.equal(quotedPrice("union-5s",1959,DEALER_QUOTES)[3],3000);assert.equal(qu
 assert.equal(metalValue({weight:31.1034768,fineness:1},2500),2500);
 console.log("Passed catalogue and valuation checks:",coins.length,"type families");
 const {MINTAGES,MINTAGE_SOURCES,mintageFor,SELLERS,saleRoutes}=require("./research");
-for(const [k,r] of Object.entries(MINTAGES)){const [id,y]=k.split(":");const c=coins.find(x=>x.id===id);assert(c&&+y>=c.from&&+y<=c.to,k);assert(MINTAGE_SOURCES[r.source]);assert(r.rows.every(([label,n])=>label&&Number.isInteger(n)&&n>0),k);}
+const expanded=coins.map(c=>({...c,sources:[...c.sources]})),extendedEras=ERAS.map(e=>[...e]),extendedSources={...SOURCES};require("./catalogue-extra").extendCatalogue(expanded,extendedEras,extendedSources);
+for(const [k,r] of Object.entries(MINTAGES)){const [id,y]=k.split(":");const c=expanded.find(x=>x.id===id);assert(c&&+y>=c.from&&+y<=c.to,k);assert(MINTAGE_SOURCES[r.source]);assert(r.rows.every(([label,n])=>label&&Number.isInteger(n)&&n>0),k);}
 assert.equal(mintageFor("zar-penny",1898).rows[0][1],262830);
 assert.equal(mintageFor("zar-penny",1895),null);
 assert.equal(mintageFor("union-5s",1952).rows[0][1],1710000);
@@ -80,3 +81,24 @@ assert.ok(gradeOptions().includes('value=""'));
 assert.equal((guideMarkup(true).match(/data-use-grade=/g)||[]).length,14);
 assert.equal((guideMarkup().match(/canvas class=/g)||[]).length,13);
 console.log("Passed consent version, separate photo permission, withdrawal and all visual grade bands");
+
+const {PHOTO_REFERENCES}=require("./references"),{buildMaster}=require("./master-catalogue"),fs=require("node:fs");
+const master=buildMaster(expanded,MINTAGES,MINTAGE_SOURCES,extendedSources,PHOTO_REFERENCES);
+assert.equal(new Set(expanded.map(c=>c.id)).size,expanded.length);
+for(const c of expanded){assert(c.from<=c.to,c.id);assert(c.sources.every(s=>extendedSources[s]),c.id);assert(denominationKey(c),c.id);}
+assert.equal(new Set(master.issues.map(r=>r.id)).size,master.issues.length);
+for(const r of master.issues){const c=expanded.find(c=>c.id===r.family);assert(c,r.id);assert(r.year===null||r.year>=c.from&&r.year<=c.to,r.id);assert(r.refs.length&&r.refs.every(u=>typeof u==="string"&&u.startsWith("https://")),r.id)}
+for(const p of PHOTO_REFERENCES){assert(fs.existsSync(p.file),p.file);assert(p.author&&p.licenseURL&&p.source,p.file);}
+assert.equal(master.lookup("union-penny",1925).status,"excluded");
+assert.equal(master.lookup("griqua-half",null).status,"undated");
+assert.equal(master.lookup("colonial-voc",null).status,"historical");
+assert(master.confirmed(master.lookup("union-penny",1929)));
+assert(master.confirmed(master.lookup("fourth-r5",2026)));
+assert(master.confirmed(master.lookup("constitution26-education",2026)));
+assert.equal(master.lookup("cheetah26-kg-g",2026).editionLimit,10);
+assert.equal(mintageFor("cheetah26-kg-g",2026),null);
+assert.equal(saleRoutes(expanded.find(c=>c.id==="cheetah26-kg-g")).kind,"specialist");
+assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 1 PENNY 1925"}],[],master).status,"retry");
+assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[],master).status,"review");
+assert.equal(photoMatch(expanded,[],[{id:"union-5s",year:1952,strong:true}],master).status,"match");
+console.log("Expanded evidence index passed:",JSON.stringify(master.stats),master.issues.length,"total searchable records");

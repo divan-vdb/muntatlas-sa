@@ -15,6 +15,8 @@ const MINTAGE_SOURCES={
  mint65:["WC Numismatic Society · 1965–1966 mint report","https://www.wcnumsoc.com/_files/ugd/3e597b_c9873fa9bbc54cb08b245c10b6b27676.pdf?index=true#page=9"],
  third2:["Numista · 1989 R2","https://en.numista.com/catalogue/entry.php?id=4124"],
  mandela:["SARB · Commemorative publication, p. 160","https://www.resbank.co.za/content/dam/sarb/publications/other-publications/other-publications/2012/4987/SARB-Commemorative-publication.pdf#page=160"],
+ handbook:["Historical South African coin collectors handbook, p. 65","https://www.citycoins.com/wp-content/uploads/2024/04/THE-SOUTH-AFRICAN-COIN-COLLECTORS-HANDBOOK.pdf#page=65"],
+ sovereigncount:["Chards · Pretoria sovereign production","https://www.chards.co.uk/guides/mint-and-mintmarks-pretoria-mint/76/3332"],
  kr:["South African Mint · Product mintages","https://www.samint.co.za/collectable-coins/product-mintages/"]
 };
 const MINTAGES={};
@@ -89,6 +91,8 @@ for(const [y,...cells] of krHistorical)for(const [i,id] of ["1oz","half","quarte
 }
 MINTAGES["kr-1oz:2004"].rows.push(["Proof · standard",3492],["Proof · mint mark",500]);
 MINTAGES["kr-1oz:2007"].rows.push(["Proof · standard",2321],["Proof · mint mark",395]);
+for(const [y,n] of [[1924,2660],[1925,6086624],[1926,11107611],[1927,16379704],[1928,18235057],[1929,12024107],[1930,10027756],[1931,8511792],[1932,1066680]])record("union-sovereign",y,"sovereigncount",[["Reported production",n]],"Pretoria sovereign production; verify SA mint mark and strike type.");
+for(const [id,items] of [["union-5s",[[1947,305600],[1948,781992],[1949,537821],[1950,84454],[1951,366602],[1953,263000],[1954,17040],[1955,45080],[1956,103900],[1957,157077],[1958,235952],[1960,421624]]],["first-50",[[1961,54746],[1962,24378],[1963,157717],[1964,126664]]]])for(const [y,n] of items)record(id,y,"handbook",[["Historical reported total (scope unspecified)",n]],"Older handbook aggregate. Strike/finish breakdown and modern reconciliation are unavailable.");
 function mintageFor(id,year){return Number.isInteger(year)?MINTAGES[id+":"+year]||null:null}
 const SELLERS={
  bob:["Bob Shop","Online marketplace","https://www.bobshop.co.za/search/Coins","Accessible for individual coins and small collections; compare sold items, not asking prices.","https://help.bobshop.co.za/portal/en/kb/articles/bob-shop-selling-fees"],
@@ -102,7 +106,7 @@ const SELLERS={
  mint:["SARB-appointed bullion service","Gold bullion","https://www.samint.co.za/we-buy-and-sell-bullion/","Eligible gold coins are assessed on gold content; no collectible premium. Check requirements first."]
 };
 function saleRoutes(c,quote=null){
- const kr=c.id.startsWith("kr-"),gold=/^gold$/i.test(c.metal),modern=!kr&&(c.era==="third"||c.era==="fourth"||c.id.startsWith("r5-"));
+ const kr=c.id.startsWith("kr-"),gold=/^gold$/i.test(c.metal),modern=c.category?c.category==="circulating-commemorative"||c.category==="circulation"&&["third","fourth"].includes(c.era):!kr&&(c.era==="third"||c.era==="fourth"||c.id.startsWith("r5-"));
  if(modern)return {kind:"modern",note:"Ordinary circulating coins, including commemorative R5s, normally trade at face value. A genuine rare variety or exceptional certified condition may attract a collector premium; confirm it before listing.",source:"https://www.resbank.co.za/en/home/publications/publication-detail-pages/media-releases/2013/6037",keys:["bob","heritage","directory"]};
  if(kr)return {kind:"bullion",note:"Compare net bullion buyback offers. Proof, scarce dates and special mint marks may deserve a separate specialist appraisal before selling for metal value.",keys:gold?["bullion","royal","dealer","mint","directory"]:["bullion","dealer","directory","bob"]};
  if(c.era==="zar"||c.era==="griqua"||c.era==="colonial"||gold||(quote&&quote[4]>=1000))return {kind:"specialist",note:"Start with a specialist appraisal before choosing a direct dealer sale or an auction. Rare coins can be worth substantially more than their metal content.",keys:["dealer","directory","stephan","ewaan","heritage","bob"]};

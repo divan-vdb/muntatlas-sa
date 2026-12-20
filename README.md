@@ -18,3 +18,12 @@ Take or choose a photo, optionally add the other side, then tap Detect coin. The
 
 ## Consent and honest grading (v0.3)
 The estimate acknowledgement is mandatory before showing a coin valuation and separate photo permission is required before capturing or analysing an image. Checkboxes are opt-in, versioned, browser-local, and revocable in Terms & privacy. Revocation clears active photo data and cancels further processing. Coin records are explicitly opt-in and kept in localStorage only, with deletion and CSV export. No account, database, public listings or sales transactions. The visual guide presents 13 illustrative grades on an original medallion and links to authentic graded photographs and grading standards. A self-assessed grade or explicit “Not sure” is required before displaying available price evidence. Existing price evidence is not grade-adjusted. Legal wording preserves non-waivable rights; seek independent South African legal advice before expanding the project.
+
+### v0.4 — master issue-evidence archive (19 December 2026)
+- `catalogue.js` and `catalogue-extra.js` define 152 coin-family references, including foreign circulation context, undated tokens, sovereigns, patterns, circulating commemoratives and official 2026 products.
+- `master-catalogue.js` joins source-checked observed dates, historic mint production and annual product listings. Documented records are distinct from research windows and exclusions. A PCGS date is evidence of a graded specimen, not the mintage or a complete annual series.
+- `references.js` and `IMAGE-CREDITS.md` document licensed photographs and exact date/denomination sides for local comparison. The visual gallery is sparse: no claim of universal visual recognition.
+- `research.js` holds 223 reported production/mintage records. Edition ceilings are never presented as actual mintage numbers. Current circulating/surviving counts are unknown.
+- The public Catalogue page exports the whole evidence index as CSV with status, citation URLs, edition limits and caveats. Unverified year slots are research tasks, not proven coin issues.
+- The scan engine confirms dated matches only against documented issue/product records. It requests review for ambiguities and withholds unsupported valuations. No account or remote image storage; all prior consent and self-assessment controls remain.
+- Not complete: historic foreign mint/date lists, many exact commemorative product formats, errors, language/die varieties, proof/circulation splits, photos and condition-specific sales evidence still need sourcing.

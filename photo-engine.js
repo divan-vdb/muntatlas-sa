@@ -1,10 +1,6 @@
 /* Local-only image processing. Centre/rim localisation, polar lettering unwrapping,
    multiple OCR views, and a small licensed visual reference gallery. */
 "use strict";
-const PHOTO_REFERENCES=[
- {id:"union-5s",year:1952,file:"coin-1952.webp",side:1,uniqueDesign:true,source:"https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png"},
- {id:"zar-penny",year:1898,file:"coin-1898.jpg",side:1,uniqueDesign:false,source:"https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg"}
-];
 function makeCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
 function ctx2(c){return c.getContext("2d",{willReadFrequently:true})}
 async function decodePhoto(url){const img=new Image();img.src=url;await img.decode();return img}
@@ -76,9 +72,10 @@ function compareDescriptors(a,b){
  for(let shift=0;shift<a.angles;shift++){let sum=0;for(let r=1;r<a.rings-1;r++)for(let i=0;i<a.angles;i++)sum+=a.arr[r*a.angles+i]*b.arr[r*a.angles+(i+shift)%a.angles];best=Math.max(best,sum/denom)}
  return best
 }
+let referenceCache;
 async function referenceDescriptors(){
- const out=[];for(const r of PHOTO_REFERENCES){try{const im=await decodePhoto(r.file),w=im.naturalWidth/2,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight);out.push({...r,desc:descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}))})}catch{}}
- return out
+ if(!referenceCache)referenceCache=Promise.all(PHOTO_REFERENCES.map(async r=>{try{const im=await decodePhoto(r.file),w=r.layout==="pair"?im.naturalWidth/2:im.naturalWidth,c=normalizedImage(im,r.side*w,0,w,im.naturalHeight);return {...r,desc:descriptor(cropCircle(c,{x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.5}))}}catch{return null}})).then(a=>a.filter(Boolean));
+ return referenceCache;
 }
 async function preparePhotoViews(url){
  const img=await decodePhoto(url),wide=img.naturalWidth/img.naturalHeight>=1.72&&img.naturalWidth/img.naturalHeight<=2.3;
@@ -89,12 +86,12 @@ async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
  const check=()=>{if(signal?.aborted)throw new Error("Photo processing cancelled")};
  const photos=[];for(const url of urls){check();photos.push(...await preparePhotoViews(url));check()}
  const refs=await referenceDescriptors(),visual=[];check();
- for(const p of photos)for(const r of refs){
+ for(const p of photos){
   // Also compare exact central crop when the rim finder locks onto a denticle rather than the edge.
   const direct=descriptor(cropCircle(p.c,{x:p.c.width/2,y:p.c.height/2,r:Math.min(p.c.width,p.c.height)*.5}));
-  const score=Math.max(compareDescriptors(p.descriptor,r.desc),compareDescriptors(direct,r.desc));
-  if(score>=.74)visual.push({id:r.id,year:r.uniqueDesign||score>=.985?r.year:null,strong:true,score,source:r.source});
- }
+  for(const r of refs){const score=Math.max(compareDescriptors(p.descriptor,r.desc),compareDescriptors(direct,r.desc));
+  if(score>=.80)visual.push({id:r.id,year:score>=.985?r.year:null,strong:true,score,source:r.source});
+ }}
  const readings=[];let worker=null,ocrError=false;
  const stopWorker=()=>{if(worker)try{Promise.resolve(worker.terminate()).catch(()=>{})}catch{}};
  // A strong, close match of the dated reverse is enough to look it up; OCR isn't necessary.
@@ -110,7 +107,7 @@ async function recognizePhotoSet(urls,workerFactory,onProgress=()=>{},signal){
     }
     // Test all provided sides before an early exit. The recognition engine is deliberately
     // conservative about missing dates and ambiguous denominations.
-    if(photoMatch(coins,readings,visual).status==="match")break;
+    if(photoMatch(coins,readings,visual,MASTER).status==="match")break;
    }
 
   }catch(e){ocrError=true;}finally{signal?.removeEventListener("abort",stopWorker);if(worker)try{await worker.terminate()}catch{}}

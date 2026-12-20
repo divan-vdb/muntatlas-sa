@@ -7,7 +7,7 @@ const yearRange=c=>c.from===c.to?String(c.from):c.from+"–"+c.to;
 const validYear=id=>{const raw=$(id).value.trim();if(!raw)return null;const n=Number(raw);return Number.isInteger(n)&&n>=1652&&n<=2026?n:null};
 function go(page){if(!["scan","catalogue","collection","grades","privacy","about"].includes(page))page="scan";document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==page);document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(page==="catalogue")renderCatalogue();if(page==="collection")renderCollection();if(page==="privacy")syncConsentControls();if(location.hash!=="#"+page)location.hash=page;window.scrollTo({top:0,behavior:"instant"})}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
-$("start").onclick=()=>{ $("scanner").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(!hasConsent(policy,"photos"))showConsent("photos")};$("count").textContent=coins.length;
+$("start").onclick=()=>{ $("scanner").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(!hasConsent(policy,"photos"))showConsent("photos")};$("count").textContent=coins.length;$("issueCount").textContent=countFmt(MASTER.stats.documented);
 for(const opt of ERAS)for(const id of ["era","filterera"]){const el=document.createElement("option");el.value=opt[0];el.textContent=opt[1];$(id).append(el)}
 $("sources").innerHTML=Object.values(SOURCES).map(s=>'<li><a target="_blank" rel="noopener" href="'+esc(s.url)+'">'+esc(s.name)+'</a></li>').join("");
 const photos={};
@@ -116,7 +116,7 @@ $("ocr").onclick=async()=>{
   const work=recognizePhotoSet(urls,async()=>{await loadOCR();check();$("scanstate").textContent="Starting free recognition engine…";return Tesseract.createWorker("eng",1,{logger:m=>{if(!signal.aborted&&m.status==="loading language traineddata")$("scanstate").textContent="Loading local recognition model…"}})},(msg,n)=>{if(!signal.aborted){$("scanstate").textContent=msg;$("progress").value=n}},signal);
   const abort=new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(new Error("Photo processing cancelled")),{once:true}));
   const analysis=await Promise.race([work,abort]);check();if(!hasConsent(policy,"photos"))return;
-  const result=photoMatch(coins,analysis.readings,analysis.visual);showScanResult(result,analysis);
+  const result=photoMatch(coins,analysis.readings,analysis.visual,MASTER);showScanResult(result,analysis);
  }catch(e){if(!signal.aborted){$("scanstate").textContent="Unable to analyse the photograph. Try a clearer JPEG or PNG.";console.warn("Coin detection:",e.message)}}
  finally{if(scanController===controller){scanController=null;scanBusy(false)}}
 };
@@ -125,8 +125,38 @@ function card(c,reason=""){return '<button class="entry" data-coin="'+esc(c.id)+
 function bindCards(container,year){container.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>openCoin(coins.find(c=>c.id===b.dataset.coin),year))}
 function renderMatches(){const y=validYear("year")||extractYear($("inscription").value);if($("year").value&&!validYear("year")){$("matches").textContent="Enter a valid year from 1652 to 2026.";return}if(!$("inscription").value.trim()&&!y&&!$("era").value&&!$("denom").value.trim()){$("matches").textContent="Add a year, readable text, denomination or period first.";return}const x=rankCoins(coins,$("inscription").value,y,$("era").value,$("denom").value.trim());$("matches").innerHTML=x.length?'<h3>Possible matches</h3><p class="muted small">Confirm the actual design and issue; these are candidates, not authenticated identifications.</p><div class="cards">'+x.slice(0,15).map(v=>card(v.coin,v.reasons.join(" · "))).join("")+'</div>':'<p class="notice">No matching reference type. Try fewer search terms or browse the catalogue. This catalogue is incomplete.</p>';bindCards($("matches"),y)}
 $("match").onclick=()=>{renderMatches();if(window.matchMedia("(max-width: 820px)").matches&&$("matches").textContent.trim())$("matches").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})};
-function renderCatalogue(){const y=validYear("filteryear"),q=norm($("search").value),era=$("filterera").value;const filtered=coins.filter(c=>matches(c,y,era,q));$("catalogueCount").textContent=filtered.length+" reference types (year ranges are research windows)";$("catalogueCards").innerHTML=filtered.length?filtered.map(c=>card(c)).join(""):'<p class="notice">No results. Try a broader search.</p>';bindCards($("catalogueCards"),y)}
-for(const id of ["search","filterera","filteryear"])$(id).addEventListener("input",renderCatalogue);
+let catalogueLimit=48;
+const issueBadge=r=>ISSUE_LABELS[r?.status]||"Year unverified";
+const byFamily=new Map(coins.map(c=>[c.id,c]));
+function coverStats(){const k=MASTER.stats;$("coverageStats").innerHTML=[[k.documented,"Dated records"],[k.variants,"Named varieties"],[k.mintages,"Mintage records"],[k.photos,"Licensed specimens"],[k.families,"Type families"],[k.windows,"Unverified slots"]].map(([v,l])=>'<div><b>'+countFmt(v)+'</b><span>'+esc(l)+'</span></div>').join("")}
+coverStats();
+function thumb(c){const p=PHOTO_REFERENCES.find(x=>x.id===c.id);return p?'<span class="specimen-thumb"><img src="'+esc(p.file)+'" alt="" loading="lazy"></span>':disc(c)}
+function renderCatalogue(reset=true){
+ const y=validYear("filteryear"),q=norm($("search").value),era=$("filterera").value,mode=$("catalogueMode").value;
+ if(reset)catalogueLimit=48;
+ const filtered=mode==="family"?coins.filter(c=>matches(c,y,era,q)).map(c=>({c,r:null})):MASTER.issues.filter(r=>{
+  if(mode==="documented"&&!["documented","product","variant","production"].includes(r.status))return false;
+  if(mode==="historical"&&!["historical","undated"].includes(r.status))return false;
+  if(mode==="gaps"&&!["window","excluded"].includes(r.status))return false;
+  const c=byFamily.get(r.family);
+  return (!y||r.year===y||r.year===null&&y>=c.from&&y<=c.to)&&(!era||c.era===era)&&(!q||norm([c.denom,c.aliases,c.design,c.id,r.variant,r.year].join(" ")).includes(q));
+ }).map(r=>({r,c:byFamily.get(r.family)}));
+ const sorted=mode==="family"?filtered:filtered.sort((a,b)=>(a.r.year??a.c.from)-(b.r.year??b.c.from)||a.c.denom.localeCompare(b.c.denom));
+ $("catalogueCount").textContent=countFmt(sorted.length)+" records"+(sorted.length>catalogueLimit?" · showing "+catalogueLimit:"");
+ $("catalogueCards").innerHTML=sorted.length?sorted.slice(0,catalogueLimit).map(({c,r})=>'<button class="entry" data-family="'+esc(c.id)+'" data-year="'+esc(r?.year??y??"")+'">'+thumb(c)+'<div><h3>'+esc(c.denom)+'</h3><p>'+esc(eraName(c.era))+' · '+esc(r?.year??yearRange(c))+'</p><p>'+esc(r?.variant||c.design)+'</p>'+(r?'<span class="tag '+(MASTER.confirmed(r)?"issue-confirmed":"issue-review")+'">'+esc(issueBadge(r))+'</span>':'')+'</div></button>').join(""):'<p class="notice">No matching records. Try another view or search term.</p>';
+ $("catalogueCards").querySelectorAll("[data-family]").forEach(b=>b.onclick=()=>openCoin(byFamily.get(b.dataset.family),b.dataset.year?Number(b.dataset.year):null));
+ $("moreCatalogue").hidden=sorted.length<=catalogueLimit;
+}
+for(const id of ["search","filterera","filteryear","catalogueMode"])$(id).addEventListener("input",()=>renderCatalogue());
+$("moreCatalogue").onclick=()=>{catalogueLimit+=48;renderCatalogue(false)};
+$("exportMaster").onclick=()=>{
+ const rows=[["Record ID","Era","Denomination","Year","Category","Evidence status","Variety","Edition limit (not actual mintage)","Published production figures","References","Evidence note"],...MASTER.issues.map(r=>{const c=byFamily.get(r.family),m=mintageFor(r.family,r.year);return [r.id,eraName(c.era),c.denom,r.year,r.category,issueBadge(r),r.variant,r.editionLimit,m?.rows.map(([l,n])=>l+": "+n).join("; "),r.refs.join(" | "),r.note]})];
+ const blob=new Blob([rows.map(r=>r.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muntatlas-master-catalogue.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function renderIssue(c,y){
+ const r=MASTER.lookup(c.id,y)||MASTER.lookup(c.id,null),variants=MASTER.variants(c.id,y),photos=PHOTO_REFERENCES.filter(p=>p.id===c.id);
+ $("issueEvidence").innerHTML='<h3>Issue evidence</h3><p class="research-year">'+esc(issueBadge(r))+'</p><p class="small">'+esc(r?.note||"No documented issue found for this year. Check both sides and cross-reference the date.")+'</p>'+(r?.refs?.length?'<ul>'+r.refs.map(u=>'<li>'+sourceLink(["View supporting source",u])+'</li>').join("")+'</ul>':'')+(c.editionLimit?'<p><b>Published edition limit: '+countFmt(c.editionLimit)+'</b> · not confirmed production or circulating supply.</p>':'')+(variants.length?'<h4>Known varieties</h4><ul>'+variants.map(v=>'<li>'+esc(v.variant)+'</li>').join("")+'</ul><p class="small muted">Confirm the exact variant independently; the date alone is not enough.</p>':'')+(photos.length?'<h4>Reference specimens</h4><div class="specimen-gallery">'+photos.map(p=>'<figure><a href="'+esc(p.source)+'" target="_blank" rel="noopener"><img src="'+esc(p.file)+'" alt="'+esc(c.denom+" reference specimen "+(p.year||"undated"))+'" loading="lazy"></a><figcaption>'+esc(p.year||"Undated")+' · '+esc(p.author)+' · '+sourceLink([p.license,p.licenseURL])+' · '+sourceLink(["Original",p.source])+(p.modified?' · WebP conversion':'')+'</figcaption></figure>').join("")+'</div><p class="small muted">Reference photos may depict a different year or finish. Compare details, not colour alone.</p>':'<p class="small muted">Licensed specimen photograph not yet available for this family.</p>');
+}
 const key="muntatlas-collection-v1";let collection=[];try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(v))collection=v.filter(x=>x&&coins.some(c=>c.id===x.id))}catch{}
 function saveCollection(){try{localStorage.setItem(key,JSON.stringify(collection));return true}catch{return false}}
 function sourceLink(source){return '<a target="_blank" rel="noopener noreferrer" href="'+esc(source[1])+'">'+esc(source[0])+'</a>'}
@@ -148,6 +178,7 @@ function openCoin(c,year,scanInfo=null){
  const d=$("detailContent"),initialYear=year||(c.from===c.to?c.from:""),scanBlock=scanInfo?`<div class="photo-assessment"><div><span>Detected year</span><b>${esc(year||"Needs confirmation")}</b></div><div><span>Denomination</span><b>${esc(c.denom.split(" · ")[0])}</b></div><div class="photo-grade"><span>Photo quality check (not a grade)</span><b>${esc(scanInfo.quality.label)}</b><p>${esc(scanInfo.quality.note)}</p><p class="small">The photo cannot establish a reliable numismatic grade or authenticity. Compare with the guide below.</p></div></div>`:"";
  d.innerHTML=`<p class="eyebrow">${esc(eraName(c.era))}</p><h2>${esc(c.denom)}</h2><p class="muted">${esc(yearRange(c))} · ${esc(c.design)}</p>${scanBlock}
  <label>Confirm coin year<input id="dy" type="number" inputmode="numeric" min="${c.from}" max="${c.to}" value="${esc(initialYear)}" placeholder="Enter year"></label>
+ <section id="issueEvidence" class="research-section"></section>
  <section class="grade-step"><h3>Grade your coin honestly</h3><p>Compare both sides and choose a conservative condition. Do not guess; if unsure, select Not sure.</p>
  <button id="openGrades" class="secondary" type="button">Compare visual grading guide</button>
  <label>My self-assessed grade<select id="grade">${gradeOptions()}</select></label>
@@ -167,11 +198,11 @@ function openCoin(c,year,scanInfo=null){
  function value(){
   const y=Number($("dy").value),valid=Number.isInteger(y)&&y>=c.from&&y<=c.to,g=chosenGrade($("grade").value);
   if(scanInfo){const b=d.querySelector(".photo-assessment>div:first-child b");if(b)b.textContent=valid?String(y):"Needs confirmation"}
-  renderMintage(c,valid?y:null);const q=valid?quotedPrice(c.id,y,DEALER_QUOTES):null;
-  const ready=!!g&&valid&&hasConsent(policy);
+  renderIssue(c,valid?y:null);renderMintage(c,valid?y:null);const verified=valid&&MASTER.confirmed(MASTER.lookup(c.id,y));const q=verified?quotedPrice(c.id,y,DEALER_QUOTES):null;
+  const ready=!!g&&verified&&hasConsent(policy);
   $("selling").hidden=!ready;if($("metalBlock"))$("metalBlock").hidden=!ready;
   $("savecoin").disabled=!ready||!$("saveConsent").checked;
-  if(!ready){$("valuation").innerHTML='<p>Indicative value</p><strong>Awaiting confirmation</strong><p>'+(!valid?"Confirm the coin year. ":"")+'Select your honest grade or Not sure to see the available price evidence.</p>';return}
+  if(!ready){$("valuation").innerHTML='<p>Indicative value</p><strong>Awaiting confirmation</strong><p>'+(!valid?"Confirm the coin year. ":!verified?"This issue year is not yet documented; valuation is withheld until verified. ":"")+'Select your honest grade or Not sure to see the available price evidence.</p>';return}
   renderSelling(c,q);
   const modern=saleRoutes(c,q).kind==="modern";
   const warning='<p class="value-disclaimer"><b>ESTIMATES ONLY.</b> Verify authenticity, grade and value with an independent, reputable professional before buying or selling.</p>';
@@ -184,7 +215,7 @@ function openCoin(c,year,scanInfo=null){
  if($("spot"))$("spot").oninput=()=>{const v=metalValue(c,Number($("spot").value));$("melt").textContent=v!=null?"Indicative metal value: "+fmt(v)+" (excludes premiums and costs)":"Indicative metal value: not calculated"};
  $("savecoin").onclick=()=>{
   if(!hasConsent(policy)||!$("saveConsent").checked)return;
-  const y=Number($("dy").value),g=chosenGrade($("grade").value);if(!g||!Number.isInteger(y)||y<c.from||y>c.to)return;
+  const y=Number($("dy").value),g=chosenGrade($("grade").value);if(!g||!Number.isInteger(y)||!MASTER.confirmed(MASTER.lookup(c.id,y)))return;
   const v=$("ownvalue").value.trim();if(v&&(!Number.isFinite(Number(v))||Number(v)<0)){$("savestatus").textContent="Enter a non-negative value.";return}
   const item={uid:Date.now()+"-"+Math.random().toString(36).slice(2),id:c.id,year:y,grade:g,gradeSource:"self assessed",finish:$("finish").value,problems:$("problems").checked,estimate:v?Number(v):null,policyVersion:POLICY_VERSION};
   collection.push(item);
