@@ -65,7 +65,7 @@ function extendCatalogue(rows,eras,sources){
  ["5oz-g",200,"5 oz","Gold",155.535,50,50],["1oz-g",100,"1 oz","Gold",31.107,32.69,500],["quarter-g",50,"¼ oz","Gold",7.777,22,1000],["kg-s",50,"1 kg","Silver",1000,100,100],["5oz-s",20,"5 oz","Silver",155.535,64,500],["2oz-s",10,"2 oz","Silver",62.214,50,5000],["1oz-s",5,"1 oz","Silver",31.107,38.725,5000]])
  product("eagle26-"+id,face+" Rand · "+size+" "+m+" Martial Eagle",face+"r",m,"Odyssey · Martial Eagle",w,mm,n,{face});
  // Previous Big Five designs, explicitly catalogued in Mint annual product pages.
- for(const [y,animal,series,src] of [[2020,"Rhino","I","mint2020"],[2021,"Buffalo","I","mint2021"],[2021,"Elephant","II","mint2021"],[2021,"Lion","II","mint2022"],[2022,"Rhino","II","mint2022"],[2023,"Leopard","II","mint2023"],[2024,"Elephant","III","mint2024"],[2025,"Lion","III","mint2025"],[2025,"Rhino","III","mint2025"]])
+ for(const [y,animal,series,src] of [[2020,"Rhino","I","mint2020"],[2021,"Buffalo","I","mint2021"],[2021,"Elephant","II","mint2021"],[2022,"Lion","II","mint2022"],[2022,"Rhino","II","mint2022"],[2023,"Leopard","II","mint2023"],[2024,"Elephant","III","mint2024"],[2025,"Lion","III","mint2025"],[2025,"Rhino","III","mint2025"]])
  add("big5-"+y+"-"+animal.toLowerCase(),"collectible","Big Five · "+animal+" ("+series+")",y,y,"Precious metal · multiple formats","Big Five Series "+series+" · "+animal,"big five "+animal,[src],{category:"collectible",denomKey:"bigfive",documented:true,productListing:true,note:"Design-level product listing. Formats, face values, finish and dates require individual verification."});
 }
 if(typeof module!=="undefined")module.exports={extendCatalogue};else extendCatalogue(coins,ERAS,SOURCES);

@@ -1,7 +1,7 @@
 /* Local photo-to-catalogue decision engine. No network or DOM dependencies.
    Scores express evidence ordering, never a probability or certified authentication. */
 "use strict";
-const cleanCoinText=t=>String(t||"").toLowerCase().replace(/¢/g,"c").replace(/½/g,"1/2").replace(/¼/g,"1/4").replace(/\s*\/\s*/g,"/").replace(/\b(2)\s*1\/2\b/g,"2.5").replace(/([a-z])\.(?=[a-z0-9])/g,"$1 ").replace(/[^a-z0-9.\/\s]/g," ").replace(/\s+/g," ").trim();
+const cleanCoinText=t=>String(t||"").toLowerCase().replace(/¢/g,"c").replace(/½/g,"1/2").replace(/¼/g,"1/4").replace(/⅒/g,"1/10").replace(/\s*\/\s*/g,"/").replace(/\b(2)\s*1\/2\b/g,"2.5").replace(/([a-z])\.(?=[a-z0-9])/g,"$1 ").replace(/[^a-z0-9.\/\s]/g," ").replace(/\s+/g," ").trim();
 const NUM_WORDS={one:"1",two:"2",three:"3",five:"5",six:"6",ten:"10",twenty:"20",fifty:"50",half:"1/2",quarter:"1/4",een:"1",twee:"2",drie:"3",vyf:"5",ses:"6",tien:"10",twintig:"20",vyftig:"50"};
 function normalizedDenomText(raw){
  return cleanCoinText(raw).replace(/\b(one|two|three|five|six|ten|twenty|fifty|half|quarter|een|twee|drie|vyf|ses|tien|twintig|vyftig)\b/g,w=>NUM_WORDS[w]).replace(/\b(2)\s+1\/2\b/g,"2.5").replace(/\bhalf\s*crown\b/g,"2.5 shillings");
@@ -9,10 +9,10 @@ function normalizedDenomText(raw){
 function denomKeys(raw){
  const t=normalizedDenomText(raw),found=new Set();
  // Explicit currency markers, never infer value merely from a random digit.
- const re=/(?:^|\s)(1\/50|1\/20|1\/10|1\/4|1\/2|2\.5|1000|500|200|100|50|25|20|10|6|5|3|2|1)\s*(krugerrand|oz|ounce|pond|pound|penn(?:y|ies)|pence|shillings?|sent(?:e)?|cents?|rand|r\b|c\b|d\b|s\b)(?=\s|\.|$)/g;
+ const re=/(?:^|\s)(1\/50|1\/20|1\/10|1\/4|1\/2|2\.5|1000|500|200|100|50|25|20|10|6|5|3|2|1)\s*(krugerrand|kg|oz|ounces?|pond|pound|penn(?:y|ies)|pence|shillings?|sent(?:e)?|cents?|rand|r\b|c\b|d\b|s\b)(?=\s|\.|$)/g;
  for(const m of t.matchAll(re)){
   let u=m[2],n=m[1];if(u==="krugerrand")continue;
-  if(/^(oz|ounce)$/.test(u))u="oz";
+  if(/^(oz|ounces?)$/.test(u))u="oz";
   else if(/^(cent|sent|c$)/.test(u))u="c";
   else if(/^(rand|r$)/.test(u))u="r";
   else if(/^(penn|pence|d$)/.test(u))u="d";
@@ -36,7 +36,7 @@ function dateCandidates(raw){
  const t=String(raw||"").replace(/\b(1[6789]|20)\s+(\d{2})\b/g,"$1$2"),m=t.match(/\b(?:1[6789]\d{2}|20[012]\d)\b/g)||[];
  // Modern Natura and related issues can carry dates in Roman numerals.
  const roman={M:1000,D:500,C:100,L:50,X:10,V:5,I:1};
- const romanYears=(t.toUpperCase().match(/\bMM(?:X{1,2}(?:IX|IV|V?I{0,3})|(?:IX|IV|V?I{1,3})|V)\b/g)||[]).map(x=>[...x].reduce((n,v,i,a)=>n+(roman[v]<(roman[a[i+1]]||0)?-roman[v]:roman[v]),0));
+ const romanYears=(t.toUpperCase().match(/\bM{1,2}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})\b/g)||[]).map(x=>[...x].reduce((n,v,i,a)=>n+(roman[v]<(roman[a[i+1]]||0)?-roman[v]:roman[v]),0));
  const zarSplit=[...cleanCoinText(t).matchAll(/\bz\s*\.?\s*a\s*\.?\s*r\s*\.?\s*18\s+[36]\s+(9[2-7])\b/g)].map(x=>1800+Number(x[1]));
  return [...new Set([...m.map(Number),...romanYears,...zarSplit].filter(y=>y>=1652&&y<=2026))];
 }
@@ -55,8 +55,8 @@ function tentativeDates(raw){
 function evidenceKeys(text){
  const t=cleanCoinText(text),k=denomKeys(text);
  // Silver Krugerrands may bear both a rand denomination and the ounce weight.
- if(/\bkrugerrand\b/.test(t)&&k.includes("1oz")&&k.includes("1r"))return ["1oz"];
- return k.some(x=>x.endsWith("r"))?k.filter(x=>!x.endsWith("oz")):k;
+ if(/\bkrugerrand\b/.test(t)&&k.some(x=>x.endsWith("oz")))return k.filter(x=>x.endsWith("oz"));
+ return k.some(x=>x.endsWith("r"))?k.filter(x=>!x.endsWith("oz")&&!x.endsWith("kg")):k;
 }
 function photoMatch(rows,readings,visual=[],master=null){
  const text=readings.map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
@@ -66,14 +66,17 @@ function photoMatch(rows,readings,visual=[],master=null){
  const suggestedVisual=visual.filter(v=>!v.strong&&v.suggested&&rows.some(c=>c.id===v.id));
  const sides=new Map();
  for(const r of readings){if(typeof r!=="object"||r.side==null||r.confidence<40)continue;const side=sides.get(r.side)||[];side.push(r.text||"");sides.set(r.side,side)}
- const sideSets=[...sides.values()].map(parts=>({dates:dateCandidates(parts.join(" ")),keys:evidenceKeys(parts.join(" "))}));
+ const sideSets=[...sides.values()].map(parts=>({dates:dateCandidates(parts.join(" ")),keys:evidenceKeys(parts.join(" ")),sizes:denomKeys(parts.join(" ")).filter(k=>k.endsWith("oz")||k.endsWith("kg"))}));
  const conflict=(sets)=>sets.some((a,i)=>a.length&&sets.slice(i+1).some(b=>b.length&&!a.some(x=>b.includes(x))));
- const sideConflict=conflict(sideSets.map(x=>x.dates))||conflict(sideSets.map(x=>x.keys));
+ const weightKey=k=>k.endsWith("oz")||k.endsWith("kg");
+ const sideConflict=conflict(sideSets.map(x=>x.dates))||conflict(sideSets.map(x=>x.keys.filter(k=>!weightKey(k))))||conflict(sideSets.map(x=>x.sizes));
+ const readSizes=denomKeys(reliableText).filter(weightKey);
  const visualConflict=trustedVisual.some(v=>trustedVisual.some(w=>v.side!=null&&w.side!=null&&v.side!==w.side&&(v.id!==w.id||(v.year&&w.year&&v.year!==w.year))));
  const hits=rows.filter(c=>!c.researchOnly).map(c=>{
   const k=denominationKey(c),hasDenom=keys.includes(k),fits=dates.filter(y=>y>=c.from&&y<=c.to&&master?.lookup(c.id,y)?.status!=="excluded");
   const vr=trustedVisual.find(v=>v.id===c.id),sv=suggestedVisual.filter(v=>v.id===c.id).sort((a,b)=>b.score-a.score)[0];
-  if(terms.has("krugerrand")&&/^(kr-)/.test(c.id)&&((terms.has("silver")||terms.has("fynsilwer"))&&c.id!=="kr-silver"||(terms.has("gold")||terms.has("fyngoud"))&&c.id==="kr-silver"))return null;
+  if(terms.has("krugerrand")&&/^kr-/.test(c.id)&&((terms.has("silver")||terms.has("fynsilwer"))&&c.metal!=="Silver"||(terms.has("gold")||terms.has("fyngoud"))&&c.metal!=="Gold"))return null;
+  if(c.inscribedWeight&&readSizes.length&&!readSizes.includes(c.inscribedWeight))return null;
   if(keys.length&&!hasDenom)return null;
   if(dates.length&&!fits.length)return null;
   const distinctive=[...new Set(coinWords(c.aliases+" "+c.design+" "+c.denom))].filter(w=>!GENERIC_COIN_WORDS.has(w)&&terms.has(w));

@@ -231,5 +231,105 @@ function applyEvidence(rows,sources,mintages,mintageSources){
  ])product6("biosphere-"+y+"-"+slug,y,d+" Rand · Silver colour crown",d+"r","Silver",design,n,1000);
  for(const [slug,metal,design,n,cap] of [["black-rhino","Gold","Black rhinoceros",21,200],["therianthrope","Gold","Therianthrope",9,200],["griffon","Silver","Cape griffon",100,750],["kudu","Silver","Kudu",134,750]])product6("biosphere-2018-"+slug,2018,"2 Rand · Waterberg","2r",metal,design,n,cap);
  product6("democracy-2019-r50",2019,"50 Rand · 25 Years of Democracy","50r","Bronze alloy","25 Years of Democracy",1978,25000);
+ // v0.8: documented annual collection issues. Facts are independently structured;
+ // set edition limits, product sales and coin quantities remain separate.
+ const source8=(key,name,url)=>{sources[key]={name,url};mintageSources[key]=[name,url]};
+ source8("naturaGuide8","SARB · Natura gold coin guide","https://www.resbank.co.za/content/dam/sarb/what-we-do/financial-markets/gold-coins-purchased-from-the-public/Natura%20more%20series%20coins.pdf");
+ source8("naturaYears8","Muntstuk · historical Natura series specifications","https://muntstuk.com/content/8-natura-coin-series");
+ source8("naturaHistory8","RareCoin · dated Natura design history","https://rarecoin.store/en/south-africa-natura-the-fascinating-gold-coin-series-with-changing-motifs/");
+ source8("natura94","APMEX · 1994 Natura lion proof set","https://www.apmex.com/product/64392/1994-south-africa-4-coin-gold-natura-lion-proof-set");
+ source8("natura95","Randcoin · 1995 Natura rhino proof set","https://www.randcoin.co.za/en/natura/1995-gold-proof-4-coin-natura-rhino-set");
+ source8("natura17","SA Mint · 2017 Natura Springbok","https://www.samint.co.za/2017-natura-coert-steynberg-springbok/");
+ source8("natura01gaz","Government Gazette · 2001 coin specifications","https://www.gov.za/sites/default/files/gcis_document/201409/21744a0.pdf");
+ const naturaThemes=["Lion","Rhinoceros","Elephant","Buffalo","Leopard","Kudu","Sable antelope","Oryx · Gemsbok","Cheetah","Lion","Caracal","Hippopotamus","Giraffe","Eland","Elephant","White rhinoceros","Black rhinoceros","Meerkat","African wild dog · Painted wolf","Zebra","Leopard","Black-backed jackal","Spotted hyena","Coert Steynberg springbok"];
+ for(const [offset,theme] of naturaThemes.entries()){
+  const y=1994+offset,src=y===1994?"natura94":y===1995?"natura95":y===2001?"natura01gaz":y===2017?"natura17":"naturaYears8";
+  for(const [i,d] of [100,50,20,10,5].slice(0,y===2017?5:4).entries()){
+   const size=["1","1/2","1/4","1/10","1/20"][i],early=y<=2001,key=early?size+"oz":d+"r",label=early?size+" oz · Natura ("+theme+")":d+" Rand · Natura ("+theme+")";
+   add("natura-"+y+"-"+(early?size.replace("/","-")+"oz":"r"+d),"collectible",label,y,"Gold",theme,"natura "+theme+" "+size+" oz",key,src,{sources:[src,"naturaGuide8","naturaHistory8"],weight:[31.107,15.553,7.777,3.110,1.555][i],diameter:[32.69,27,22,16.5,12][i],fineness:.9999,productListing:y===2017,note:early?"Early Natura proof, identified by stamped gold weight rather than a rand denomination. Individual die, privy mark and quantity still require verification.":"Documented annual Natura gold issue. Compare the exact reverse and finish; no individual mintage is inferred from set limits."});
+  }
+ }
+ source8("proteaYears8","Muntstuk · Protea historical coin tables","https://muntstuk.com/content/10-protea-coin-series");
+ source8("protea92","Numista · 1992 weight-inscribed Protea","https://en.numista.com/341979");
+ source8("protea86","Randcoin · 1986 gold rush proof set","https://www.randcoin.co.za/en/item/233-protea-3-coin-proof-sets-in-velvet-wood-cases/4581-gold-proof-protea-set-johannesburg-centenary-mintage-500");
+ source8("protea01","Numista · 2001 silver Protea tourism","https://en.numista.com/146104");
+ source8("protea04to09","Randcoin · six dated Protea proof sets, 2004–2009","https://www.randcoin.co.za/en/protea/2004-2005-2006-2007-2008-2009-fine-gold-1oz-protea-series-coins");
+ source8("protea02","Government Gazette · Protea 2002 specifications","https://www.wcnumsoc.com/_files/ugd/3e597b_f4f6906c1404497f9a68840de087c91d.pdf");
+ source8("protea03","Randcoin · 2003 cricket three-coin set","https://www.randcoin.co.za/en/item/5625-gold-proof-protea-set-cricket-mintage-111");
+ source8("protea07silverMandela","Numista · 2007 Mandela silver Protea","https://en.numista.com/98211");
+ source8("protea07silverDeKlerk","Numista · 2007 de Klerk silver Protea","https://en.numista.com/98210");
+ source8("protea07gold","Numista · 2007 Mandela and de Klerk gold Protea","https://en.numista.com/96491");
+ source8("protea12","Numista · 2012 Sisulu R5 Protea","https://en.numista.com/535586");
+ for(const [y,slug,theme,counts] of [
+ [1986,"gold-rush","Witwatersrand gold rush centenary",[6379,6462,13183]],
+ [1988,"dias","Bartolomeu Dias · Cape voyage",[4376,2199,9640]],
+ [1988,"huguenots","French Huguenot tricentenary",[3991,2060,9028]],
+ [1991,"nursing","Nursing centenary",[3004,3950,8675]],
+ [1992,"mint","Coinage centenary",[1752,2503,8094]],
+ [1993,"banking","Banking bicentenary",[2532,5064,3907]],
+ [1994,"conservation","Nature conservation centenary", [2267,1905,4706]],
+ [1995,"railways","Railway links centenary",[904,1427,4491]],
+ [1996,"constitution","New Constitution",[987,1292,2474]],
+ [1997,"women","South African women",[351,792,2329]],
+ [1998,"child","Year of the Child",[298,568,1999]],
+ [1999,"mining","Mining industry",[451,461,2617]],
+ [2000,"wine","Wine industry",[330,444,1519]],
+ [2001,"tourism","Tourism industry",[1168,976,null]]
+ ])for(const [i,key] of ["1oz","1/10oz","1r"].entries()){
+  const silver=i===2,id="protea-"+y+"-"+slug+"-"+key.replace("/","-"),src=y===1986?"protea86":y===1992&&i===0?"protea92":y===2001&&silver?"protea01":"proteaYears8";
+  add(id,"collectible",(silver?"1 Rand":i===0?"1 oz":"1/10 oz")+" · Protea ("+theme+")",y,silver?"Silver":"Gold",theme,"protea "+theme+" "+key,key,src,{sources:[...new Set([src,"proteaYears8"])],...(y===2001&&silver?{weight:15,diameter:32.7,fineness:.925}:{}),note:"Documented historical Protea coin. Weight-marked gold issues and silver rand are separate; verify alloy and exact strike before estimating metal content."});
+  if(counts[i])record(id,y,"proteaYears8",[["Historical catalogue-reported quantity (scope unverified)",counts[i]]],"Published specialist catalogue quantities; proof/set inclusion and surviving supply are not independently established.");
+ }
+ for(const [y,theme,src] of [
+ [2002,"Bafana Bafana soccer","protea02"],[2003,"Cricket World Cup","protea03"],[2004,"Ten years of democracy","protea04to09"],[2005,"Albert Luthuli","protea04to09"],[2006,"Desmond Tutu","protea04to09"],[2008,"Mahatma Gandhi","protea04to09"],[2009,"National anthem · Sontonga and Langenhoven","protea04to09"],[2010,"Nadine Gordimer","proteaYears8"],
+ [2013,"Nelson Mandela · Childhood","archive6"],[2014,"Nelson Mandela · Education","archive6"],[2015,"Nelson Mandela · Johannesburg","archive6"],[2016,"Nelson Mandela · Justice","archive6"],[2017,"Nelson Mandela · Freedom struggle","natura17"]
+ ])for(const [i,d] of [25,5,1].entries()){
+  const label=d+" Rand · Protea ("+theme+")";
+  add("protea-"+y+"-r"+d,"collectible",label,y,i===2?"Silver":"Gold",theme,"protea "+theme,d+"r",src,{sources:[...new Set([src,"proteaYears8"])],...(y>=2009?{weight:[31.107,3.110,15][i],diameter:[32.69,16.5,32.69][i],fineness:i===2?.925:.9999}:{}),note:"Dated Protea design. Finish, mint-marked launches and set quantities remain distinct."});
+ }
+ for(const [i,d] of [25,5,1,5,1].entries()){
+  const who=i===0?"Nelson Mandela and FW de Klerk":i<3?"Nelson Mandela":"FW de Klerk",src=i===0?"protea07gold":i===2?"protea07silverMandela":i===4?"protea07silverDeKlerk":"protea04to09";
+  add("protea-2007-r"+d+(i===0?"":i<3?"-mandela":"-deklerk"),"collectible",d+" Rand · Protea ("+who+")",2007,d===1?"Silver":"Gold",who+" · Nobel laureate","protea "+who+" nobel",d+"r",src,{sources:[src,"protea04to09"],note:"2007 five-coin series: the two gold R5 and two silver R1 designs must not be merged."});
+ }
+ source8("protea11set","Randcoin · 2011 Coetzee three-coin proof set","https://www.randcoin.co.za/en/item/233-protea-3-coin-proof-sets-in-velvet-wood-cases/7004-2011-gold-proof-protea-prestige-set-jm-coetzee-mintage-100");
+ source8("protea12set","Randcoin · 2012 Sisulu three-coin launch set","https://www.randcoin.co.za/en/protea/2012_gold_protea_launch_3_coin_set_walter_and_albertina_sisulu");
+ for(const [y,name,src] of [[2011,"JM Coetzee","protea11set"],[2012,"Walter and Albertina Sisulu","protea12set"]])
+  for(const [i,d] of [25,5,1].entries())add("protea-"+y+"-r"+d,"collectible",d+" Rand · Protea ("+name+")",y,i===2?"Silver":"Gold",name,"protea "+name,d+"r",src,{note:"Dated proof coin documented in a three-coin set; set edition is not total coin mintage."});
+ source8("protea86disabled","Numista · 1986 Year of Disabled People silver rand","https://en.numista.com/35628");
+ source8("protea88trek","Numista · 1988 Great Trek silver rand","https://en.numista.com/35632");
+ for(const [y,id,theme,src] of [[1986,"disabled","Year of Disabled People","protea86disabled"],[1988,"great-trek","Great Trek 150th anniversary","protea88trek"]])
+  add("protea-"+y+"-"+id+"-r1","collectible","1 Rand · Protea ("+theme+")",y,"Silver",theme,"protea "+theme,"1r",src,{weight:15,fineness:.8,note:"Individually documented silver Protea rand."});
+ record("protea-1986-disabled-r1",1986,"proteaYears8",[["Historical catalogue-reported quantity (scope unverified)",5150]],"Published catalogue quantity; strike and set scope unverified.");
+ // Official product ranges — face value, composition, and size can disambiguate a design.
+ source8("buffalo21","SA Mint · 2021 Big Five I Buffalo","https://www.samint.co.za/african-buffalo-makes-a-mark-on-south-african-mints-big-five-range/");
+ source8("elephant21","SA Mint · 2021 Big Five II Elephant","https://www.samint.co.za/south-african-mint-launches-big-five-series-ii/");
+ source8("lion22","SA Mint · 2022 Big Five II Lion","https://www.samint.co.za/south-african-mint-launches-the-lion-in-the-big-5-series-ii-coin-range/");
+ source8("rhino22","SA Mint · 2022 Big Five II Rhino","https://www.samint.co.za/south-african-mint-launches-the-unique-rhino-coin-in-big-five-series-ii/");
+ source8("elephant24","SA Mint · 2024 Big Five III Elephant","https://www.samint.co.za/big-5-series-iii-elephant/");
+ for(const [y,animal,series,src] of [[2021,"Buffalo","I","buffalo21"],[2021,"Elephant","II","elephant21"],[2022,"Lion","II","lion22"],[2022,"Rhino","II","rhino22"],[2023,"Leopard","II","mint2023"],[2023,"Buffalo","II","mint2023"],[2024,"Elephant","III","elephant24"],[2025,"Lion","III","mint2025"],[2025,"Rhino","III","mint2025"]]){
+  const stem="big5-"+y+"-"+animal.toLowerCase()+"-"+series.toLowerCase(),theme="Big Five Series "+series+" · "+animal;
+  for(const [suffix,d,metal,oz,w,mm,fin] of [["ag",5,"Silver","1",31.107,38.725,.999],["au",50,"Gold","1",31.107,32.69,.9999],["pt",20,"Platinum","1",31.107,32.69,.9995],...(series==="I"?[]:[["quarter-au",50,"Gold","1/4",7.777,22,.9999]])]){
+   const label=d+" Rand · "+oz+" oz "+metal+" "+animal;
+   add(stem+"-"+suffix,"collectible",label,y,metal,theme,"big five big 5 "+animal+" "+metal+" "+oz+" oz",d+"r",src,{productListing:true,weight:w,diameter:mm,fineness:fin,inscribedWeight:oz+"oz",note:"Official product format. Confirm size, metal and finish; proof singles and combination sets are not one total mintage."});
+  }
+ }
+ // Restore the 2021 2 oz entries from the official product archive.
+ for(const [metal,w,mm,fin,cap] of [["Gold",67.86,40,.9167,400],["Silver",62.238,50,.999,10000]]){
+  const id="kr-2oz-"+metal.toLowerCase()+"-2021";
+  add(id,"collectible","2 oz "+metal+" Krugerrand",2021,metal,"Paul Kruger / springbok","2 oz krugerrand fine "+metal,"2oz","archive2021",{category:"bullion",weight:w,diameter:mm,fineness:fin,editionLimit:cap,productListing:true,note:"Official 2021 product specification and edition ceiling; not total minted."});
+ }
+ for(const [y,theme] of [[2016,"Dolos coastal protection"],[2017,"First heart transplant · Christiaan Barnard"]]){
+  for(const [suffix,d,key] of [["crown","2 Rand","2r"],["tickey","2½ Cents","2.5c"]])
+   add("invention-"+y+"-"+suffix,"collectible",d+" · SA Inventions",y,"Silver",theme,"south african inventions "+theme,key,"archive6",{productListing:true});
+ }
+ for(const [d,size,w,metal] of [[200,"1",31.107,"Gold"],[100,"1/2",15.553,"Gold"],[50,"1/4",7.777,"Gold"],[20,"1/10",3.110,"Gold"],[2,"1",null,"Silver"]])
+  add("bigcats-2016-cheetah-r"+d,"collectible",d+" Rand · Big Cats Cheetah",2016,metal,"Big Cats Initiative · Cheetah","big cats cheetah acinonyx jubatus "+size+" oz",d+"r","archive6",{productListing:true,weight:w,...(metal==="Gold"?{fineness:.9999}:{fineness:.925})});
+ for(const [y,theme] of [[2015,"Nile crocodile"],[2016,"Cape dwarf chameleon"],[2017,"Puff adder"],[2018,"Parrot-beaked padloper"]])
+  add("reptile-"+y+"-r1","collectible","1 Rand · Reptiles ("+theme+")",y,"Gold",theme,"south african reptiles "+theme,"1r","archive6",{productListing:true,weight:3.110,fineness:.9999});
+ // Explicit remaining research tasks, rather than claiming series completeness.
+ for(const id of ["natura-r10","natura-r20","natura-r50","natura-r100","protea-r5","protea-r25"]){
+  const c=families.get(id);if(c){c.design="Remaining die, privy-mark and product varieties";c.note="Standard dated series coverage expanded; this research target covers unverified special strikes, varieties, missing formats and issue-specific quantities, not evidence of an extra coin or annual release."}
+ }
+
 }
 if(typeof module!=="undefined")module.exports={applyEvidence,DATED_EVIDENCE,NOT_ISSUED,NEW_VARIANTS,PROOF_ONLY};else applyEvidence(coins,SOURCES,MINTAGES,MINTAGE_SOURCES);

@@ -67,3 +67,6 @@ Each paired WebP contains the original 1500 px museum obverse and reverse images
 | ref-mv-83472.webp | union-1s / 1923 | [Museums Victoria 83472](https://collections.museumsvictoria.com.au/items/83472) | Reference |
 
 **Modern currency photo rights:** the seven former post-1960 photographs listed above are no longer shown or indexed in the active site while SARB currency-image reproduction permission is outstanding. The attribution entries are retained as archival credit; see the [SARB reproduction policy](https://www.resbank.co.za/content/dam/sarb/what-we-do/banknotes-and-coin/Reproduction%20of%20images%20of%20the%20South%20African%20Currency%20Policy_Website.pdf). Official sites are linked instead.
+
+## Grading guide teaching mockups (v0.8)
+The sixteen `grade-*.webp` assets are original AI-generated photorealistic simulations of a fictional mountain-and-sun medallion, generated on 21 December 2026 with a consistent composition and lighting. The 4×4 source sheet was split into WebP cells. They are approximate educational illustrations of progressive wear, contact marks, and surface problems, not actual photographs, certified grading examples, South African currency specimens, or training/reference photos. They are excluded from `PHOTO_REFERENCES`. Consult the linked NGC/PCGS/Randcoin real specimen references for professional grade assessment.
