@@ -1,0 +1,16 @@
+# Historic specimen acquisition queue — 22 December 2026
+
+Do not activate these entries in visual matching until both authentic sides are obtained, checked against the catalogue, oriented, and their individual licence and photographer confirmed. Proof strikes are identification references, not circulated grade examples. Modern currency reproduction remains subject to applicable permissions.
+
+| Family | Date | Specimen record | Acquisition |
+|---|---|---|---|
+| Union 6 pence | 1923 | [Museums Victoria, proof](https://collections.museumsvictoria.com.au/items/67243) | Two sides; Justine Philip, CC BY 4.0 confirmed on record; download security check interrupted acquisition |
+| Union 3 pence | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/62163) | Licence indicated in record; confirm both photos |
+| Union florin | 1924 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67233) | Licence indicated in record; confirm both photos |
+| Union florin | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67231) | Proof; licence indicated in record; confirm both photos |
+| ZAR half pond | 1894 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/65117) | Licence indicated in record; confirm both photos |
+| Union half crown | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/51937) | Verify both photo licences and specimen details |
+| Union 6 pence | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67242) | Proof candidate; verify rights and use as held-out test |
+| Union half crown | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67226) | Proof candidate; verify rights and use as held-out test |
+
+Current active reference count remains unchanged until files are verified. No external hotlinks or generated images enter the recognition library.

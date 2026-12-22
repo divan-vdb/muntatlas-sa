@@ -9,8 +9,8 @@ function go(page){if(!["scan","catalogue","collection","grades","privacy","about
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
 $("start").onclick=()=>{ $("scanner").scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});if(!hasConsent(policy,"photos"))showConsent("photos")};$("count").textContent=coins.length;$("issueCount").textContent=countFmt(MASTER.stats.documented);
 for(const opt of ERAS)for(const id of ["era","filterera"]){const el=document.createElement("option");el.value=opt[0];el.textContent=opt[1];$(id).append(el)}
-$("sources").innerHTML=Object.values(SOURCES).map(s=>'<li><a target="_blank" rel="noopener" href="'+esc(s.url)+'">'+esc(s.name)+'</a></li>').join("");
-const photos={};
+$("sources").innerHTML=Object.values(SOURCES).map(s=>'<li><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.name)+'</a></li>').join("");
+const photos={},photoTokens={front:0,back:0},pendingPhotos=new Set();
 let busy=false,scanResult=null,scanController=null;
 let policy=getPolicy(null),consentStored=true,consentMode="terms",resumeConsent=null;
 try{policy=getPolicy(localStorage.getItem(POLICY_KEY))}catch{consentStored=false}
@@ -18,8 +18,8 @@ function syncConsentControls(){
  const allowed=hasConsent(policy,"photos");
  $("consentBanner").hidden=allowed;$("scanWorkflow").hidden=!allowed;
  for(const id of ["front","back","frontCamera","backCamera","takeFront","takeBack"])$(id).disabled=!allowed||busy;
- $("clearphotos").disabled=!allowed||busy||!Object.keys(photos).length;
- $("ocr").disabled=!allowed||busy||!Object.keys(photos).length;
+ $("clearphotos").disabled=!allowed||busy||(!Object.keys(photos).length&&!pendingPhotos.size);
+ $("ocr").disabled=!allowed||busy||pendingPhotos.size>0||!Object.keys(photos).length;
  $("permissionStatus").textContent="Estimates: "+(hasConsent(policy)?"acknowledged":"not acknowledged")+" · Photo processing: "+(allowed?"allowed":"not allowed")+(consentStored?". Preferences stay in this browser.":". Browser storage unavailable; preferences apply to this page only.");
  $("withdrawPhotos").disabled=!allowed;$("withdrawAll").disabled=!hasConsent(policy);
 }
@@ -64,14 +64,22 @@ $("modalGradeGuide").innerHTML=guideMarkup(true);
 $("closeGrades").onclick=()=>$("gradeDialog").close();
 $("modalGradeGuide").querySelectorAll("[data-use-grade]").forEach(b=>b.onclick=()=>{if($("grade")&&$("detail").open){$("grade").value=b.dataset.useGrade;$("grade").dispatchEvent(new Event("change"));}$("gradeDialog").close()});
 const resetScan=()=>{scanResult=null;$("matches").innerHTML="";$("scanstate").textContent="";for(const id of ["inscription","year","denom","era"])$(id).value="";};
-function setPhoto(key,file){
- if(!hasConsent(policy,"photos")||busy)return;
- const img=$(key+"box").querySelector("img");if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];img.hidden=true;resetScan();
- if(!file){syncConsentControls();return}
- if(file.size>25*1024*1024){$("scanstate").textContent="Choose a photo smaller than 25 MB.";syncConsentControls();return}
- const url=URL.createObjectURL(file);photos[key]=url;img.src=url;img.hidden=false;
- img.onerror=()=>{if(photos[key]!==url)return;$("scanstate").textContent="Cannot open this image. Try a JPEG or PNG.";img.hidden=true;URL.revokeObjectURL(url);delete photos[key];$("ocr").disabled=!Object.keys(photos).length};
- syncConsentControls();$("scanstate").textContent="Ready to detect.";
+async function setPhoto(key,file){
+ if(!hasConsent(policy,"photos")||busy||!file)return;
+ const token=++photoTokens[key],img=$(key+"box").querySelector("img");
+ if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];img.hidden=true;img.removeAttribute("src");resetScan();
+ pendingPhotos.add(key);syncConsentControls();
+ const current=()=>photoTokens[key]===token&&hasConsent(policy,"photos");
+ const fail=msg=>{if(!current())return;pendingPhotos.delete(key);img.hidden=true;img.removeAttribute("src");$("scanstate").textContent=msg;syncConsentControls()};
+ if(file.size<=0||file.size>PHOTO_LIMIT){fail("Choose a valid photo smaller than 25 MB.");return}
+ let mime;try{mime=photoMime(new Uint8Array(await file.slice(0,16).arrayBuffer()))}catch{fail("Could not read this photo.");return}
+ if(!current())return;
+ if(!mime){fail("Use a JPEG, PNG or WebP photograph. Convert HEIC or other formats to JPEG first.");return}
+ const url=URL.createObjectURL(file.slice(0,file.size,mime));photos[key]=url;
+ const cleanup=msg=>{if(!current()||photos[key]!==url)return;URL.revokeObjectURL(url);delete photos[key];fail(msg)};
+ img.onload=()=>{if(!current()||photos[key]!==url)return;if(!validPhotoDimensions(img.naturalWidth,img.naturalHeight)){cleanup("Photo resolution is too large. Resize it to under 40 megapixels.");return}pendingPhotos.delete(key);img.hidden=false;syncConsentControls();$("scanstate").textContent=pendingPhotos.size?"Checking photograph…":"Ready to detect."};
+ img.onerror=()=>cleanup("Cannot open this photograph. Try a valid JPEG, PNG or WebP.");
+ $("scanstate").textContent="Checking photograph…";img.src=url;
 }
 for(const key of ["front","back"]){
  $(key).onchange=()=>{if($(key).files[0])setPhoto(key,$(key).files[0]);$(key).value=""};
@@ -80,12 +88,12 @@ for(const key of ["front","back"]){
 $("takeFront").onclick=()=>$("frontCamera").click();$("takeBack").onclick=()=>$("backCamera").click();
 function clearPhotos(){
  if(scanController){scanController.abort();scanController=null;scanBusy(false)}
- for(const key of ["front","back"]){if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];$(key).value="";$(key+"Camera").value="";const img=$(key+"box").querySelector("img");img.hidden=true;img.removeAttribute("src")}
+ pendingPhotos.clear();for(const key of ["front","back"]){++photoTokens[key];if(photos[key])URL.revokeObjectURL(photos[key]);delete photos[key];$(key).value="";$(key+"Camera").value="";const img=$(key+"box").querySelector("img");img.hidden=true;img.removeAttribute("src")}
  resetScan();syncConsentControls();
 }
-$("clearphotos").onclick=clearPhotos;
+$("clearphotos").onclick=clearPhotos;window.addEventListener("pagehide",clearPhotos);
 let ocrLibrary;
-function loadOCR(){if(window.Tesseract)return Promise.resolve();if(!ocrLibrary)ocrLibrary=new Promise((resolve,reject)=>{let script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";const timer=setTimeout(()=>{ocrLibrary=null;script.remove();reject(new Error("OCR startup timed out"))},25000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);ocrLibrary=null;script.remove();reject(new Error("OCR library download unavailable"))};document.head.append(script)});return ocrLibrary}
+function loadOCR(){if(window.Tesseract)return Promise.resolve();if(!ocrLibrary)ocrLibrary=new Promise((resolve,reject)=>{let script=document.createElement("script");script.src=new URL("tesseract.min.js",location.href).href;script.integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";script.crossOrigin="anonymous";const timer=setTimeout(()=>{ocrLibrary=null;script.remove();reject(new Error("OCR startup timed out"))},25000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);ocrLibrary=null;script.remove();reject(new Error("OCR library download unavailable"))};document.head.append(script)});return ocrLibrary}
 function scanBusy(on){busy=on;syncConsentControls();$("ocr").textContent=on?"Detecting…":"Detect coin";$("progress").hidden=!on;$("scanner").setAttribute("aria-busy",String(on));}
 function showScanResult(result,analysis){
  const q=photoQuality(analysis.quality), info={quality:q,photos:Object.values(photos).length,visual:analysis.visual};
@@ -109,12 +117,12 @@ function showCandidates(result,info){
  $("matches").scrollIntoView({block:"nearest"});
 }
 $("ocr").onclick=async()=>{
- const urls=Object.values(photos);if(busy||!urls.length||!hasConsent(policy,"photos"))return;
+ const urls=Object.values(photos);if(busy||pendingPhotos.size||!urls.length||!hasConsent(policy,"photos"))return;
  const controller=new AbortController(),signal=controller.signal;scanController=controller;
  scanBusy(true);$("matches").innerHTML="";$("progress").removeAttribute("value");$("scanstate").textContent="Analysing coin photograph…";
  const check=()=>{if(signal.aborted)throw new Error("Photo processing cancelled")};
  try{
-  const work=recognizePhotoSet(urls,async()=>{await loadOCR();check();$("scanstate").textContent="Starting free recognition engine…";return Tesseract.createWorker("eng",1,{logger:m=>{if(!signal.aborted&&m.status==="loading language traineddata")$("scanstate").textContent="Loading local recognition model…"}})},(msg,n)=>{if(!signal.aborted){$("scanstate").textContent=msg;$("progress").value=n}},signal);
+  const work=recognizePhotoSet(urls,async()=>{await loadOCR();check();$("scanstate").textContent="Starting free recognition engine…";return Tesseract.createWorker("eng",1,{workerBlobURL:false,workerPath:new URL("worker.min.js",location.href).href,corePath:new URL(".",location.href).href,langPath:new URL(".",location.href).href,legacyCore:false,legacyLang:false,logger:m=>{if(!signal.aborted&&m.status==="loading language traineddata")$("scanstate").textContent="Loading local recognition model…"}})},(msg,n)=>{if(!signal.aborted){$("scanstate").textContent=msg;$("progress").value=n}},signal);
   const abort=new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(new Error("Photo processing cancelled")),{once:true}));
   const analysis=await Promise.race([work,abort]);check();if(!hasConsent(policy,"photos"))return;
   const result=photoMatch(coins,analysis.readings,analysis.visual,MASTER);showScanResult(result,analysis);
@@ -162,11 +170,11 @@ $("exportSales").onclick=()=>{
 };
 function renderIssue(c,y){
  const r=MASTER.lookup(c.id,y)||MASTER.lookup(c.id,null),variants=MASTER.variants(c.id,y),photos=PHOTO_REFERENCES.filter(p=>p.id===c.id);
- $("issueEvidence").innerHTML='<h3>Issue evidence</h3><p class="research-year">'+esc(issueBadge(r))+'</p><p class="small">'+esc(r?.note||"No documented issue found for this year. Check both sides and cross-reference the date.")+'</p>'+(r?.refs?.length?'<ul>'+r.refs.map(u=>'<li>'+sourceLink(["View supporting source",u])+'</li>').join("")+'</ul>':'')+(c.editionLimit?'<p><b>Published edition limit: '+countFmt(c.editionLimit)+'</b> · not confirmed production or circulating supply.</p>':'')+(variants.length?'<h4>Known varieties</h4><ul>'+variants.map(v=>'<li>'+esc(v.variant)+'</li>').join("")+'</ul><p class="small muted">Confirm the exact variant independently; the date alone is not enough.</p>':'')+(photos.length?'<h4>Reference specimens</h4><div class="specimen-gallery">'+photos.map(p=>'<figure><a href="'+esc(p.source)+'" target="_blank" rel="noopener"><img src="'+esc(p.file)+'" alt="'+esc(c.denom+" reference specimen "+(p.year||"undated"))+'" loading="lazy"></a><figcaption>'+esc(p.year||"Undated")+' · '+esc(p.author)+' · '+sourceLink([p.license,p.licenseURL])+' · '+sourceLink(["Original",p.source])+(p.modified?' · WebP conversion':'')+(p.benchmark?' · Independent test specimen':p.recognition===false?' · Gallery only':'')+'</figcaption></figure>').join("")+'</div><p class="small muted">Reference photos may depict a different year or finish. Compare details, not colour alone.</p>':'<p class="small muted">Licensed specimen photograph not yet available for this family.</p>')+(c.from>=1961?'<p class="small">'+sourceLink(["Official circulation coin designs",SOURCES.sarbcoins.url])+' · '+sourceLink(["SA Mint coin catalogue",SOURCES.current.url])+'</p>':'');
+ $("issueEvidence").innerHTML='<h3>Issue evidence</h3><p class="research-year">'+esc(issueBadge(r))+'</p><p class="small">'+esc(r?.note||"No documented issue found for this year. Check both sides and cross-reference the date.")+'</p>'+(r?.refs?.length?'<ul>'+r.refs.map(u=>'<li>'+sourceLink(["View supporting source",u])+'</li>').join("")+'</ul>':'')+(c.editionLimit?'<p><b>Published edition limit: '+countFmt(c.editionLimit)+'</b> · not confirmed production or circulating supply.</p>':'')+(variants.length?'<h4>Known varieties</h4><ul>'+variants.map(v=>'<li>'+esc(v.variant)+'</li>').join("")+'</ul><p class="small muted">Confirm the exact variant independently; the date alone is not enough.</p>':'')+(photos.length?'<h4>Reference specimens</h4><div class="specimen-gallery">'+photos.map(p=>'<figure><a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(p.file)+'" alt="'+esc(c.denom+" reference specimen "+(p.year||"undated"))+'" loading="lazy"></a><figcaption>'+esc(p.year||"Undated")+' · '+esc(p.author)+' · '+sourceLink([p.license,p.licenseURL])+' · '+sourceLink(["Original",p.source])+(p.modified?' · WebP conversion':'')+(p.benchmark?' · Independent test specimen':p.recognition===false?' · Gallery only':'')+'</figcaption></figure>').join("")+'</div><p class="small muted">Reference photos may depict a different year or finish. Compare details, not colour alone.</p>':'<p class="small muted">Licensed specimen photograph not yet available for this family.</p>')+(c.from>=1961?'<p class="small">'+sourceLink(["Official circulation coin designs",SOURCES.sarbcoins.url])+' · '+sourceLink(["SA Mint coin catalogue",SOURCES.current.url])+'</p>':'');
 }
 const key="muntatlas-collection-v1";let collection=[];try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(v))collection=v.filter(x=>x&&coins.some(c=>c.id===x.id))}catch{}
 function saveCollection(){try{localStorage.setItem(key,JSON.stringify(collection));return true}catch{return false}}
-function sourceLink(source){return '<a target="_blank" rel="noopener noreferrer" href="'+esc(source[1])+'">'+esc(source[0])+'</a>'}
+function sourceLink(source){const u=safeExternalURL(source?.[1]);return u?'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(source[0])+'</a>':esc(source?.[0]||"Source unavailable")}
 function renderMintage(c,y){
  const record=mintageFor(c.id,y);
  const title='<h3>Mintage &amp; circulation</h3>';
@@ -241,7 +249,7 @@ function openCoin(c,year,scanInfo=null){
 }
 $("close").onclick=()=>$("detail").close();$("detail").onclick=e=>{if(e.target===$("detail"))$("detail").close()};
 function renderCollection(){$("collectionCount").textContent=collection.length;const priced=collection.filter(x=>x.estimate!=null&&Number.isFinite(x.estimate));$("collectionValue").textContent=priced.length?fmt(priced.reduce((s,x)=>s+x.estimate,0)):"—";$("collectionCards").innerHTML=collection.length?collection.map(x=>{const c=coins.find(c=>c.id===x.id);return '<div class="collection-item"><h3>'+esc(c.denom)+'</h3><p>'+esc(x.year)+' · '+esc(x.grade)+' (self-reported)</p>'+(x.finish&&x.finish!=="unknown"?'<p>Finish: '+esc(x.finish)+'</p>':'')+(x.problems?'<p>Damage / cleaning declared</p>':'')+'<p>'+ (x.estimate!=null?fmt(x.estimate):"No personal valuation")+'</p><button class="secondary" data-remove="'+esc(x.uid)+'">Remove</button></div>'}).join(""):'<p class="muted">Your collection is empty. Identify or browse a coin, then save its record.</p>';$("collectionCards").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{collection=collection.filter(x=>x.uid!==b.dataset.remove);saveCollection();renderCollection()})}
-function csvField(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}$("export").onclick=()=>{const rows=[["Type","Year","Self-reported condition","Declared finish","Damage/cleaning declared","Owner estimate ZAR"],...collection.map(x=>[coins.find(c=>c.id===x.id)?.denom,x.year,x.grade,x.finish||"Unknown",x.problems?"Yes":"Not declared",x.estimate])];const blob=new Blob([rows.map(r=>r.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muntatlas-collection.csv";a.click();URL.revokeObjectURL(a.href)};
+$("export").onclick=()=>{const rows=[["Type","Year","Self-reported condition","Declared finish","Damage/cleaning declared","Owner estimate ZAR"],...collection.map(x=>[coins.find(c=>c.id===x.id)?.denom,x.year,x.grade,x.finish||"Unknown",x.problems?"Yes":"Not declared",x.estimate])];const blob=new Blob([rows.map(r=>r.map(csvField).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muntatlas-collection.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 function deleteCollection(){if(!confirm("Delete all private coin records from this browser? This cannot be undone. Export a CSV first if you need a copy."))return;try{localStorage.removeItem(key);collection=[];renderCollection();$("permissionStatus").textContent="Local collection deleted. Your consent preferences are unchanged."; }catch{alert("Browser storage could not be cleared. Use your browser site-data settings.")}}
 $("clearCollection").onclick=deleteCollection;$("deletePrivateData").onclick=deleteCollection;
 syncConsentControls();go(location.hash.slice(1));

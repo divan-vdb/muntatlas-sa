@@ -58,3 +58,10 @@ The estimate acknowledgement is mandatory before showing a coin valuation and se
 - Catalogue totals: 493 families, 1,476 documented dated records, 724 issue-year production/sales entries, 38 genuine-photo reference sets and 67 closed-sale comparisons. The ten broad research targets persist for remaining variants, historical issues, product formats and counts; this is not exhaustive all-date photographic identification.
 - Recognise canonical Roman years, weight-marked early gold, and both rand/ounce legends, keeping size-ambiguous products in review. The visual matching set is unchanged; these new rows are catalogue/OCR candidates, not a newly trained model.
 - Sixteen compact WebP photographic simulations replace schematic canvases in both grading views. They depict an invented medallion, not actual certified coins. Images can be enlarged and are not fed into photo recognition. Self-grading, optional unknown grade, disclaimers and real-photo guidance remain intact.
+
+### v0.9 — privacy, safer photo handling and original site branding (22 December 2026)
+
+- Self-hosted pinned OCR library, worker, WebAssembly and language model; no external OCR CDN runtime calls. Consent notice version updated.
+- Restrictive page Content Security Policy, referrer protection, application and OCR library integrity checks, photo signature/dimension limits, safe export cells and blob URL cleanup.
+- Production script is bundled and minified without source maps; this does not make browser code or the public repository private. Original material rights and independent licences are documented in COPYRIGHT.md. See SECURITY.md for the security model, verification and limitations.
+- Research queue updated with additional historic museum specimens; photographs are only activated after licensed files are physically obtained and checked.

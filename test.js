@@ -179,3 +179,18 @@ assert.equal(photoMatch(expanded,[{text:"SOUTH AFRICA BIG FIVE RHINO 2022 R50 1/
 assert.equal(photoMatch(expanded,[{text:"SOUTH AFRICA BIG FIVE RHINO 2022 R50"}],[],master).status,"review");
 assert(!PHOTO_REFERENCES.some(p=>p.file.startsWith("grade-")));
 console.log("Passed v0.8 dated collector issues, weight-marked inscriptions, size ambiguity, and synthetic-image exclusion");
+
+// v0.9 upload, URL and CSV safeguards.
+const {photoMime,validPhotoDimensions,safeExternalURL,csvField}=require("./security");
+assert.equal(photoMime(Uint8Array.of(255,216,255,224)),"image/jpeg");
+assert.equal(photoMime(Uint8Array.of(137,80,78,71,13,10,26,10)),"image/png");
+assert.equal(photoMime(Buffer.from("RIFF0000WEBP")),"image/webp");
+assert.equal(photoMime(Buffer.from("<svg onload=")),null);
+assert.equal(validPhotoDimensions(8000,6000),false);
+assert.equal(validPhotoDimensions(4000,3000),true);
+assert.equal(safeExternalURL("javascript:alert(1)"),null);
+assert.equal(safeExternalURL("http://example.com"),null);
+assert.equal(safeExternalURL("https://example.com"),"https://example.com/");
+assert.equal(csvField("=1+1"),"\"'=1+1\"");
+assert.equal(csvField(-12),"\"-12\"");
+console.log("Passed photo signatures, dimension limits, HTTPS URL validation and CSV formula neutralisation");

@@ -1,7 +1,7 @@
 "use strict";
 // The consent record is intentionally anonymous and stored only in this browser.
 // Changing the notice version invalidates prior consent so revised terms must be acknowledged.
-const POLICY_VERSION="2026-12-19.1";
+const POLICY_VERSION="2026-12-22.1";
 const POLICY_KEY="muntatlas-consent-v1";
 function getPolicy(raw){
  try{

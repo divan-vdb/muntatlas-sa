@@ -2,25 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142e28">
 <meta name="description" content="Identify and research South African coins using photographs, an independent catalogue and transparent valuation evidence.">
 <title>MuntAtlas SA — South African Coin Evaluator</title>
 <link rel="preload" href="dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=12">
-<script defer src="catalogue.js?v=5"></script>
-<script defer src="catalogue-extra.js?v=12"></script>
-<script defer src="engine.js?v=6"></script>
-<script defer src="research.js?v=8"></script>
-<script defer src="evidence-2026.js?v=12"></script>
-<script defer src="references.js?v=11"></script>
-<script defer src="master-catalogue.js?v=11"></script>
-<script defer src="scan-engine.js?v=12"></script>
-<script defer src="photo-engine.js?v=11"></script>
-<script defer src="policy.js?v=7"></script>
-<script defer src="grades.js?v=12"></script>
-<script defer src="comparables.js?v=11"></script>
-<script defer src="app.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=13">
+<script defer src="muntatlas.min.js?v=13" integrity="sha384-iLO16PFRyJKK/+rmZ28+iWSp0O4sXNjA7gzXV4f1awdxGjajBEs8SXdTYEO+EB71"></script>
 </head>
 <body>
 <header>
@@ -40,7 +30,7 @@
     </div>
     <figure class="specimen">
       <div class="specimen-image"><img src="./coin-1952.webp" alt="Obverse and reverse of the 1952 South African five shillings Cape Town anniversary coin" width="1200" height="598" onerror="this.hidden=true;this.closest('.specimen').classList.add('no-photo')"></div>
-      <figcaption><span>Five shillings · 1952</span><a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Photograph: Windrain / CC0</a></figcaption>
+      <figcaption><span>Five shillings · 1952</span><a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener noreferrer">Photograph: Windrain / CC0</a></figcaption>
     </figure>
   </div>
   <div class="scope-line"><span><strong id="count">—</strong> reference type families · <strong id="issueCount">—</strong> dated records</span><span class="scope-range">1652 — 2026 <small>Historical scope</small></span><span class="scope-free">Free to use · No account required</span></div>
@@ -50,10 +40,10 @@
     <div class="scan-workflow" id="scanWorkflow">
       <div class="photo-column">
         <div class="photos">
-          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/*" disabled><span class="camera" aria-hidden="true">+</span><b>Coin photo</b><span>Either side · required</span><span class="upload-label">Choose photo</span><img alt="Uploaded coin preview" hidden></label>
-          <label class="photo" id="backbox"><input type="file" id="back" accept="image/*" disabled><span class="camera" aria-hidden="true">+</span><b>Other side</b><span>Optional · improves accuracy</span><span class="upload-label">Choose photo</span><img alt="Other side preview" hidden></label>
+          <label class="photo" id="frontbox"><input type="file" id="front" accept="image/jpeg,image/png,image/webp" disabled><span class="camera" aria-hidden="true">+</span><b>Coin photo</b><span>Either side · required</span><span class="upload-label">Choose photo</span><img alt="Uploaded coin preview" hidden></label>
+          <label class="photo" id="backbox"><input type="file" id="back" accept="image/jpeg,image/png,image/webp" disabled><span class="camera" aria-hidden="true">+</span><b>Other side</b><span>Optional · improves accuracy</span><span class="upload-label">Choose photo</span><img alt="Other side preview" hidden></label>
         </div>
-        <div class="capture-row"><input id="frontCamera" type="file" accept="image/*" capture="environment" hidden disabled><input id="backCamera" type="file" accept="image/*" capture="environment" hidden disabled><button class="secondary camera-button" id="takeFront" disabled>Take photo</button><button class="secondary camera-button" id="takeBack" disabled>Photograph other side</button></div>
+        <div class="capture-row"><input id="frontCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden disabled><input id="backCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden disabled><button class="secondary camera-button" id="takeFront" disabled>Take photo</button><button class="secondary camera-button" id="takeBack" disabled>Photograph other side</button></div>
         <div class="actions detect-actions"><button class="primary" id="ocr" disabled>Detect coin</button><button class="secondary text-button" id="clearphotos">Clear photos</button></div>
         <span class="status-line" role="status" aria-live="polite" id="scanstate"></span><progress id="progress" max="1" hidden></progress>
         <p class="muted small photo-note">Photos are processed on your device. Avoid including faces, names or private information. Use even light and fill the frame with the coin.</p>
@@ -84,7 +74,7 @@
   <div class="panel grade-guide-panel" id="gradeGuide"></div>
 </section>
 <section id="privacy" class="page" hidden>
-  <div class="page-title"><h1>Terms &amp; privacy</h1><p>Use of MuntAtlas SA · Notice version <span id="policyVersion">2026-12-19.1</span></p></div>
+  <div class="page-title"><h1>Terms &amp; privacy</h1><p>Use of MuntAtlas SA · Notice version <span id="policyVersion">2026-12-22.1</span></p></div>
   <div class="panel editorial policy-content">
     <h2>Estimates only — not professional advice</h2>
     <p>MuntAtlas SA is a free independent educational reference, not a grading service, appraiser, coin dealer, broker or transaction platform. All photo identifications, condition checks, self-assessed grades, history, mintage figures and values are indicative and may be incomplete, outdated or incorrect. No result constitutes authentication, certification, an offer, financial advice, or a guarantee of resale value. A nominal face value is not a collector valuation. No price is guaranteed.</p>
@@ -96,13 +86,13 @@
     <ul><li><strong>Coin photos:</strong> If you explicitly allow photo processing, the photographs you choose are read and analysed in your browser to identify the coin and check photo quality. We do not send the photographs or accompanying image metadata to a MuntAtlas server. Only upload images you have permission to use; exclude people, addresses, identification documents and other unnecessary personal information. Clear photos or leave the page to remove them from the app's active session.</li>
     <li><strong>Private collection:</strong> Only if you separately choose to save a coin locally, its type, year, self-reported condition, declared finish/problems and optional estimate are saved in this browser's storage. Photographs are not stored in the collection. No account, public listing, cross-device sync or payment data is collected. Anyone with access to the same browser profile may be able to see local records.</li>
     <li><strong>Consent:</strong> Your acknowledgement, permission choices, version and time of consent are remembered in this browser where storage is available. They are not sent to a MuntAtlas database. No tracking analytics or advertising scripts are installed by MuntAtlas.</li>
-    <li><strong>External services:</strong> GitHub Pages hosts the public files. The browser may fetch Tesseract.js and its model from public content delivery networks. These third parties may receive ordinary connection data such as IP address, browser information and request logs under their own policies. External links open independent sites with separate privacy and transaction terms. Do not send payment or identity details through MuntAtlas.</li></ul>
+    <li><strong>External services:</strong> GitHub Pages hosts the public files. The recognition engine and model are served by the same GitHub Pages site, with no third-party recognition API or CDN required. GitHub may receive ordinary connection data such as IP address, browser information and request logs under its own policies. External links open independent sites with separate privacy and transaction terms. Do not send payment or identity details through MuntAtlas.</li></ul>
     <h2>Control your data</h2>
     <p>You can change or withdraw permissions at any time, clear the active photo session, export or delete your private collection and clear consent. Stored local collection records remain until you deliberately delete them or clear the browser's site data. Withdrawal stops further photo processing but does not undo prior processing or erase exported copies. No account or public listing data is maintained on this project.</p>
     <p id="permissionStatus" class="muted" role="status"></p>
     <div class="privacy-actions"><button class="secondary" id="manageConsent">Review consent preferences</button><button class="secondary" id="withdrawPhotos">Withdraw photo permission</button><button class="secondary" id="withdrawAll">Withdraw all consent</button><button class="secondary" id="deletePrivateData">Delete local collection</button></div>
     <h2>Applicable law and support</h2>
-    <p>See the <a href="https://www.gov.za/documents/protection-personal-information-act" target="_blank" rel="noopener noreferrer">Protection of Personal Information Act (POPIA)</a> and the <a href="https://www.gov.za/documents/consumer-protection-act" target="_blank" rel="noopener noreferrer">Consumer Protection Act</a>. You may exercise applicable access, correction, deletion, objection and complaint rights. General technical queries can be made through the <a href="https://github.com/divan-vdb/muntatlas-sa" target="_blank" rel="noopener noreferrer">project repository</a>; never post private information in public issues. See the <a href="https://inforegulator.org.za/" target="_blank" rel="noopener noreferrer">Information Regulator</a> for privacy complaints and guidance.</p>
+    <p>See the <a href="https://www.gov.za/documents/protection-personal-information-act" target="_blank" rel="noopener noreferrer">Protection of Personal Information Act (POPIA)</a> and the <a href="https://www.gov.za/documents/consumer-protection-act" target="_blank" rel="noopener noreferrer">Consumer Protection Act</a>. You may exercise applicable access, correction, deletion, objection and complaint rights. General technical queries can be made through the <a href="https://github.com/divan-vdb/muntatlas-sa/issues" target="_blank" rel="noopener noreferrer">public support channel</a>; never post private information in public issues. See the <a href="https://inforegulator.org.za/" target="_blank" rel="noopener noreferrer">Information Regulator</a> for privacy complaints and guidance.</p>
     <p class="small muted">Third-party hosting notice: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
   </div>
 </section>
@@ -112,8 +102,8 @@
     <h2>What is verified?</h2><p>The issue index distinguishes documented coin dates, official product listings, historical production records, undated types, and research windows. Individual exact varieties and proof versus circulation still require independent confirmation. Where issue-year mintage is documented, the coin result shows its source and separates counts by finish or production scope. Unrecorded counts are explicitly marked unknown. This is an expanding archive, not yet a comprehensive inventory of every date, mint mark, error, proof or variety through 2026.</p>
     <h2>How value works</h2><p>Where a sourced dealer quote is available it is shown as a dated, third-party buying indication, not a fair market estimate. Modern denominations are displayed as nominal face value, not collectible value. If no evidence exists, no price is invented. Enter your own current metal rate for an indicative intrinsic-metal calculation where mass and purity are known.</p>
     <h2>Selling coins</h2><p>Coin results suggest relevant South African marketplaces, numismatic dealers, auctions or bullion services. These are independent reference links, not paid placements. Check eligibility, fees and net proceeds directly before selling.</p><h2>Photo assistance</h2><p>The scanner finds the circular coin, enhances and unwraps lettering, and uses open-source Tesseract OCR to extract the year and denomination. The scanner compares the two photo sides, recognises South African country legends in multiple languages, and ranks reference resemblance without assuming a shared design proves the date. Conflicting or uncertain readings require confirmation. The historical specimen gallery includes independent museum photographs. Modern coin design references are linked to official sources. The catalogue is not yet a complete visual training set. Images stay on the device. Photo-detail checks flag glare and softness; these are not coin grades. The sales panel shows sourced closed lots for selected date, condition band and finish. It does not represent a live price feed or a certified appraisal.</p>
-    <h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> (Apache-2.0).</p>
-    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>. 1898 ZAR penny reference photograph by <a href="https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg" target="_blank" rel="noopener">Петров Эдуард, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (original image, renamed; cropped/processed in-browser for matching). <a href="IMAGE-CREDITS.md">Full specimen attribution list</a> · <a href="BENCHMARK.md">Recognition test results</a>. Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+    <h2>Research references</h2><ul id="sources"></ul><p>OCR engine: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">Tesseract.js</a> (Apache-2.0).</p>
+    <h2>Photography and typography</h2><p>1952 five shillings specimen photograph by <a href="https://commons.wikimedia.org/wiki/File:5_Shillings_-_George_VI_Cape_Town_Anniversary_1952.png" target="_blank" rel="noopener noreferrer">Windrain, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. 1898 ZAR penny reference photograph by <a href="https://commons.wikimedia.org/wiki/File:Penny_of_the_South_African_Republic_(Transvaal),_1898.jpg" target="_blank" rel="noopener noreferrer">Петров Эдуард, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (original image, renamed; cropped/processed in-browser for matching). <a href="IMAGE-CREDITS.md">Full specimen attribution list</a> · <a href="BENCHMARK.md">Recognition test results</a> · <a href="PHOTO-ACQUISITION.md">Historical photo research queue</a>. Typeface: DM Sans, licensed under the <a href="dm-sans-OFL.txt" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</p>
   </div>
 </section>
 </main>
@@ -132,5 +122,5 @@
 </dialog>
 <dialog id="gradeDialog" aria-labelledby="gradeDialogTitle"><button id="closeGrades" class="close" aria-label="Close grading guide">×</button><h2 id="gradeDialogTitle">Compare grading levels</h2><div id="modalGradeGuide"></div></dialog>
 <dialog id="detail"><button id="close" class="close" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
-<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.8</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
+<footer><div class="footer-inner"><div class="footer-brand">muntatlas <span>SA</span><small>Independent coin reference · v0.9</small></div><div><p>Research tool only. Values are estimates, not certified appraisals.</p><p class="small">© 2026 MuntAtlas SA · <a href="COPYRIGHT.md">Rights &amp; attribution</a></p><div class="footer-links"><a href="#grades">Grading guide</a><a href="#privacy">Terms &amp; privacy</a></div></div></div></footer>
 </body></html>
