@@ -123,7 +123,7 @@ function rankVisual(p,refs,side){
   const coarse=coarseSimilarity(p.descriptor,r.desc);
   const relief=compareDescriptors({...p.descriptor,arr:p.descriptor.relief,energy:p.descriptor.reliefEnergy},{...r.desc,arr:r.desc.relief,energy:r.desc.reliefEnergy});
   const score=Math.max(fine,.20*fine+.40*coarse+.40*relief);
-  const v={id:r.id,year:fine>=.985?r.year:null,strong:fine>=.985,score,fine,side,source:r.source};
+  const v={id:r.id,year:!r.historicalContext&&fine>=.985?r.year:null,strong:!r.historicalContext&&fine>=.985,score,fine,side,source:r.source};
   const old=byFamily.get(v.id);if(!old||v.score>old.score)byFamily.set(v.id,v);
  }
  const ranked=[...byFamily.values()].sort((a,b)=>b.score-a.score);

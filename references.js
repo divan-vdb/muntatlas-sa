@@ -39,4 +39,15 @@ for(const [id,year,item,benchmark] of MV_SPECIMENS) PHOTO_REFERENCES.push({
  author:"Justine Philip / Museums Victoria",license:"CC BY 4.0",licenseURL:"https://creativecommons.org/licenses/by/4.0/",
  modified:true,recognition:!benchmark,benchmark,locateRim:true
 });
+// Public-domain museum photography. Foreign colonial specimens are context-only
+// evidence: their image can suggest a type but cannot establish Cape provenance.
+const RIJKS_SPECIMENS = [["zar-2s", 1896, 200100377, "pair", false, ""], ["zar-1s", 1892, 200100378, "pair", false, ""], ["zar-3d", 1892, 200100335, "pair", true, ""], ["zar-6d", 1897, 200100376, "pair", true, ""], ["union-1s", 1941, 200100381, "pair", false, ""], ["colonial-voc", 1750, 20095686, "single", false, "Holland VOC duit"], ["colonial-voc", 1753, 20095689, "single", false, "Holland VOC duit"], ["colonial-voc", 1752, 20095737, "single", false, "Utrecht VOC duit"], ["colonial-voc", 1749, 20095574, "single", false, "Zeeland VOC duit"], ["colonial-voc", 1749, 20095618, "single", false, "Westfriesland VOC duit"], ["colonial-voc", 1729, 20095559, "single", false, "Zeeland VOC duit"], ["colonial-voc", 1754, 20095580, "single", false, "Zeeland VOC duit"], ["colonial-voc", 1746, 20095736, "single", true, "Utrecht VOC duit"]];
+for(const [id,year,item,layout,benchmark,label] of RIJKS_SPECIMENS) PHOTO_REFERENCES.push({
+ id,year,file:"ref-rijks-"+item+".webp",side:layout==="pair"?1:0,layout,
+ source:"https://id.rijksmuseum.nl/"+item,
+ author:"Rijksmuseum · on loan from Koninklijk Oudheidkundig Genootschap",
+ license:"Public domain",licenseURL:licenseURL["Public domain"],
+ modified:true,recognition:!benchmark,benchmark,locateRim:true,
+ historicalContext:id==="colonial-voc",label
+});
 if(typeof module!=="undefined")module.exports={PHOTO_REFERENCES};

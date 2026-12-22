@@ -25,3 +25,31 @@ Six genuine Museums Victoria specimens (both sides, 700 px per side) were delibe
 | [ref-mv-67205.webp](https://collections.museumsvictoria.com.au/items/67205) | zar-6d:1894 | union-5s, zar-6d, zar-penny | review; correct family listed |
 
 Reproduce from the repository root using `node test.js`; optional image benchmark: install development-only `@napi-rs/canvas` and Tesseract CLI (English data), then run `node benchmark.js`. No production dependency or hosting fee is introduced.
+
+## v0.10 expanded held-out benchmark — 22 December 2026
+
+The original six Museum Victoria specimens were retained, plus three new independently withheld Rijksmuseum specimens (1892 ZAR threepence, 1897 ZAR sixpence, 1746 Utrecht VOC duit). The latter has only one available dated-side photograph. No held-out descriptor enters the matching index. Colonial context cannot automatically establish an issue or Cape circulation attribution. Method unchanged except for accepting one-sided museum photographs.
+
+| Measure | Result |
+|---|---:|
+| Identical-reference positive controls | 3 / 3 |
+| Correct family ranked first | 5 / 9 |
+| Correct family among top three dated-side visual suggestions | 7 / 9 |
+| Correct family in final candidate list | 7 / 9 |
+| Correct automatic full date and denomination | 0 / 9 |
+| Incorrect automatic full attribution | 0 / 9 |
+| Referred to review or retry | 9 / 9 |
+
+| Held-out specimen | Expected type/date | Dated-side visual suggestions | Final result |
+|---|---|---|---|
+| ref-mv-67203.webp | zar-1s:1897 | zar-1s, union-farthing, union-5s | review; correct family listed |
+| ref-mv-67216.webp | zar-penny:1898 | zar-penny, union-5s, union-1s | review; correct family listed |
+| ref-mv-56883.webp | zar-pond:1893 | zar-pond, union-5s, colonial-voc | review; correct family listed |
+| ref-mv-65119.webp | zar-halfpond:1897 | zar-halfpond, zar-5s, zar-pond | review; correct family listed |
+| ref-mv-67187.webp | zar-2s6d:1896 | zar-halfpond, union-5s, zar-penny | review; correct family missing |
+| ref-mv-67205.webp | zar-6d:1894 | union-5s, zar-6d, zar-penny | review; correct family listed |
+| ref-rijks-200100335.webp | zar-3d:1892 | zar-6d, colonial-voc, zar-3d | review; correct family listed |
+| ref-rijks-200100376.webp | zar-6d:1897 | zar-1s, union-5s, griqua-quarter | review; correct family missing |
+| ref-rijks-20095736.webp | colonial-voc:1746 | colonial-voc, union-farthing, union-5s | review; correct family listed |
+
+The expanded real-photo library makes candidate review more useful but is not validated for automatic exact attribution or grading. These are small, non-random museum images rather than representative phone photographs. All nine need manual confirmation.

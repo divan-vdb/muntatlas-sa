@@ -142,7 +142,7 @@ assert.deepEqual(comparableEvidence("r5-mandela-90",2008,"MS65","Circulation str
 assert.deepEqual(dateCandidates("NATURA MMXVIII"),[2018]);
 assert.deepEqual(dateCandidates("NATURA MMXX"),[2020]);
 assert.equal(photoMatch(expanded,[{text:"SOUTH AFRICA NATURA MMXVIII R100 1 oz Coelophysis rhodesiensis"}],[],master).candidates[0].coin.id,"natura-2018-r100");
-assert.equal(PHOTO_REFERENCES.length,38);
+assert.equal(PHOTO_REFERENCES.length,51);
 console.log("Passed v0.6 documented products, date exclusions, Roman dates, sales variety separation and photo checks");
 
 // v0.7 multilingual OCR, split dates, conflicting photo sides and weak candidates.
@@ -159,7 +159,7 @@ assert.notEqual(photoMatch(expanded,[{text:"SUID AFRIKA 50C 2024",confidence:12}
 assert.notEqual(photoMatch(expanded,[{text:"SOUTH AFRICA 2024 50C",side:0,confidence:90},{text:"SOUTH AFRICA 2023 R1",side:1,confidence:90}],[],master).status,"match");
 assert.equal(photoMatch(expanded,[],[{id:"zar-6d",suggested:true,score:.4}],master).status,"review");
 assert.equal(photoMatch(expanded,[{text:"SUID AFRIKA 5C 2001"}],[{id:"zar-penny",year:1898,strong:true,score:.99}],master).status,"review");
-assert.equal(PHOTO_REFERENCES.filter(p=>p.benchmark).length,6);
+assert.equal(PHOTO_REFERENCES.filter(p=>p.benchmark).length,9);
 assert(PHOTO_REFERENCES.filter(p=>p.benchmark).every(p=>p.recognition===false));
 assert(PHOTO_REFERENCES.every(p=>p.year==null||p.year<1961));
 console.log("Passed v0.7 multilingual OCR, conflicting sides, independent test exclusions and permission-aware gallery checks");
@@ -194,3 +194,13 @@ assert.equal(safeExternalURL("https://example.com"),"https://example.com/");
 assert.equal(csvField("=1+1"),"\"'=1+1\"");
 assert.equal(csvField(-12),"\"-12\"");
 console.log("Passed photo signatures, dimension limits, HTTPS URL validation and CSV formula neutralisation");
+
+// v0.10 museum photographs, historical provenance safeguards and holdouts.
+assert.equal(new Set(PHOTO_REFERENCES.map(p=>p.id)).size,21);
+assert.equal(PHOTO_REFERENCES.filter(p=>p.historicalContext).length,8);
+assert.equal(master.lookup("colonial-voc",1754),null);
+assert.equal(master.lookup("colonial-voc",null).status,"historical");
+assert.notEqual(photoMatch(expanded,[{text:"VOC DUIT 1754"}],[{id:"colonial-voc",score:.95,suggested:true}],master).status,"match");
+assert.equal(new Set(PHOTO_REFERENCES.map(p=>p.file)).size,PHOTO_REFERENCES.length);
+assert(PHOTO_REFERENCES.filter(p=>p.file.startsWith("ref-rijks-")).every(p=>p.license==="Public domain"&&p.source.startsWith("https://id.rijksmuseum.nl/")));
+console.log("Passed v0.10 museum photo provenance, coverage, and colonial-date safeguards");

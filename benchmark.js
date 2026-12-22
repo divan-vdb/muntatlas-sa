@@ -33,9 +33,9 @@ function read(c,mode,side,pass){
  const results=[];
  for(const r of PHOTO_REFERENCES.filter(r=>r.benchmark)){
   const im=await loadImage(r.file);
-  // Both individual sides are given, not the pre-labelled museum item record.
-  const views=[0,1].map(i=>prepareCanvas(normalizedImage(im,i*im.naturalWidth/2,0,im.naturalWidth/2,im.naturalHeight)));
-  const reverse=rankVisual(views[1],refs,1); if(reverse[0]?.id===r.id)first++;if(reverse.some(v=>v.id===r.id))top3++;
+  // The available side(s) are given, not the pre-labelled museum item record.
+  const views=r.layout==="pair"?[0,1].map(i=>prepareCanvas(normalizedImage(im,i*im.naturalWidth/2,0,im.naturalWidth/2,im.naturalHeight))):[prepareCanvas(normalizedImage(im))];
+  const reverse=rankVisual(views[r.side],refs,r.side); if(reverse[0]?.id===r.id)first++;if(reverse.some(v=>v.id===r.id))top3++;
   const visual=views.flatMap((v,i)=>rankVisual(v,refs,i)),readings=[];
   const builders=[p=>enhance(p.crop),p=>enhance(p.c),p=>unwrapRim(p.crop,Math.PI/2),p=>rotatePhoto(p.crop,180),p=>unwrapRim(p.crop,-Math.PI/2),p=>enhance(p.crop,true)];
   let result;

@@ -65,3 +65,10 @@ The estimate acknowledgement is mandatory before showing a coin valuation and se
 - Restrictive page Content Security Policy, referrer protection, application and OCR library integrity checks, photo signature/dimension limits, safe export cells and blob URL cleanup.
 - Production script is bundled and minified without source maps; this does not make browser code or the public repository private. Original material rights and independent licences are documented in COPYRIGHT.md. See SECURITY.md for the security model, verification and limitations.
 - Research queue updated with additional historic museum specimens; photographs are only activated after licensed files are physically obtained and checked.
+
+### v0.10 — genuine museum photograph expansion (22 December 2026)
+
+- Added 13 genuine public-domain Rijksmuseum specimen sets (18 photographed sides), including five paired ZAR/Union coins and eight single dated-side VOC duits from Holland, Zeeland, Westfriesland and Utrecht. Each image is stored locally, linked to its museum record, with source and rights in IMAGE-CREDITS.md. The active gallery grows from 38 to 51 sets across 21 type families.
+- Ten new references enter visual candidate matching; three separate physical specimens are held out for the benchmark. Colonial specimens only suggest a type, never a confirmed Cape issue or circulation provenance. Exact-year photos appear first where available.
+- New benchmark: 7 of 9 held-out specimens appear among the three dated-side visual suggestions and in final review; 0 correct and 0 incorrect automatic full attributions. All nine require review. See BENCHMARK.md for the full results and limitations.
+- Preserve self-hosted on-device scanning, consent, existing security and the modern currency-image permission restriction; no accounts or fees introduced. Catalogue totals remain 493 type families and 1,476 documented dated records.

@@ -70,3 +70,24 @@ Each paired WebP contains the original 1500 px museum obverse and reverse images
 
 ## Grading guide teaching mockups (v0.8)
 The sixteen `grade-*.webp` assets are original photorealistic teaching simulations of a fictional mountain-and-sun medallion, generated on 21 December 2026 with a consistent composition and lighting. The 4×4 source sheet was split into WebP cells. They are approximate educational illustrations of progressive wear, contact marks, and surface problems, not actual photographs, certified grading examples, South African currency specimens, or training/reference photos. They are excluded from `PHOTO_REFERENCES`. Consult the linked NGC/PCGS/Randcoin real specimen references for professional grade assessment.
+
+
+## v0.10 Rijksmuseum specimens — 22 December 2026
+
+All photographs below are marked Public domain by their individual Rijksmuseum collection records. Credit: Rijksmuseum, on loan from the Koninklijk Oudheidkundig Genootschap. [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/). Resized from the museum's public 1600-pixel IIIF WebP renditions and encoded to WebP; no synthetic content, retouching or inferred reverse sides. VOC coins show only the dated side; their presence in this collection does not establish circulation in South Africa.
+
+| Local file | Attribution | Original and rights | Use |
+|---|---|---|---|
+| `ref-rijks-200100377.webp` | zar-2s · 1896 | [Rijksmuseum, object 200100377](https://id.rijksmuseum.nl/200100377) | Candidate matching; both sides |
+| `ref-rijks-200100378.webp` | zar-1s · 1892 | [Rijksmuseum, object 200100378](https://id.rijksmuseum.nl/200100378) | Candidate matching; both sides |
+| `ref-rijks-200100335.webp` | zar-3d · 1892 | [Rijksmuseum, object 200100335](https://id.rijksmuseum.nl/200100335) | Independent test; both sides |
+| `ref-rijks-200100376.webp` | zar-6d · 1897 | [Rijksmuseum, object 200100376](https://id.rijksmuseum.nl/200100376) | Independent test; both sides |
+| `ref-rijks-200100381.webp` | union-1s · 1941 | [Rijksmuseum, object 200100381](https://id.rijksmuseum.nl/200100381) | Candidate matching; both sides |
+| `ref-rijks-20095686.webp` | colonial-voc · 1750 · Holland VOC duit | [Rijksmuseum, object 20095686](https://id.rijksmuseum.nl/20095686) | Candidate matching; dated side |
+| `ref-rijks-20095689.webp` | colonial-voc · 1753 · Holland VOC duit | [Rijksmuseum, object 20095689](https://id.rijksmuseum.nl/20095689) | Candidate matching; dated side |
+| `ref-rijks-20095737.webp` | colonial-voc · 1752 · Utrecht VOC duit | [Rijksmuseum, object 20095737](https://id.rijksmuseum.nl/20095737) | Candidate matching; dated side |
+| `ref-rijks-20095574.webp` | colonial-voc · 1749 · Zeeland VOC duit | [Rijksmuseum, object 20095574](https://id.rijksmuseum.nl/20095574) | Candidate matching; dated side |
+| `ref-rijks-20095618.webp` | colonial-voc · 1749 · Westfriesland VOC duit | [Rijksmuseum, object 20095618](https://id.rijksmuseum.nl/20095618) | Candidate matching; dated side |
+| `ref-rijks-20095559.webp` | colonial-voc · 1729 · Zeeland VOC duit | [Rijksmuseum, object 20095559](https://id.rijksmuseum.nl/20095559) | Candidate matching; dated side |
+| `ref-rijks-20095580.webp` | colonial-voc · 1754 · Zeeland VOC duit | [Rijksmuseum, object 20095580](https://id.rijksmuseum.nl/20095580) | Candidate matching; dated side |
+| `ref-rijks-20095736.webp` | colonial-voc · 1746 · Utrecht VOC duit | [Rijksmuseum, object 20095736](https://id.rijksmuseum.nl/20095736) | Independent test; dated side |

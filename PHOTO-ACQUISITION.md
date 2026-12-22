@@ -13,4 +13,4 @@ Do not activate these entries in visual matching until both authentic sides are 
 | Union 6 pence | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67242) | Proof candidate; verify rights and use as held-out test |
 | Union half crown | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67226) | Proof candidate; verify rights and use as held-out test |
 
-Current active reference count remains unchanged until files are verified. No external hotlinks or generated images enter the recognition library.
+The queue above remains outstanding; v0.10 acquired a separate batch of 13 genuine public-domain Rijksmuseum specimen files (see IMAGE-CREDITS.md). Eight VOC references show one dated side only and are contextual rather than proof of Cape provenance. No external hotlinks or generated images enter the recognition library.
