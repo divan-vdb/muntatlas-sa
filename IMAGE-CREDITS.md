@@ -66,7 +66,7 @@ Each paired WebP contains the original 1500 px museum obverse and reverse images
 | ref-mv-54817.webp | union-2s6d / 1923 | [Museums Victoria 54817](https://collections.museumsvictoria.com.au/items/54817) | Reference |
 | ref-mv-83472.webp | union-1s / 1923 | [Museums Victoria 83472](https://collections.museumsvictoria.com.au/items/83472) | Reference |
 
-**Modern currency photo rights:** the seven former post-1960 photographs listed above are no longer shown or indexed in the active site while SARB currency-image reproduction permission is outstanding. The attribution entries are retained as archival credit; see the [SARB reproduction policy](https://www.resbank.co.za/content/dam/sarb/what-we-do/banknotes-and-coin/Reproduction%20of%20images%20of%20the%20South%20African%20Currency%20Policy_Website.pdf). Official sites are linked instead.
+**Modern currency photo rights:** the seven former post-1960 photographs listed above are no longer shown or indexed in the active site while SARB currency-image reproduction permission is outstanding. The attribution entries are retained as archival credit; see the [SARB reproduction policy](https://www.resbank.co.za/en/home/publications/publication-detail-pages/other-publications/2026/currency-image-policy). Official sites are linked instead.
 
 ## Grading guide teaching mockups (v0.8)
 The sixteen `grade-*.webp` assets are original photorealistic teaching simulations of a fictional mountain-and-sun medallion, generated on 21 December 2026 with a consistent composition and lighting. The 4×4 source sheet was split into WebP cells. They are approximate educational illustrations of progressive wear, contact marks, and surface problems, not actual photographs, certified grading examples, South African currency specimens, or training/reference photos. They are excluded from `PHOTO_REFERENCES`. Consult the linked NGC/PCGS/Randcoin real specimen references for professional grade assessment.
@@ -91,3 +91,7 @@ All photographs below are marked Public domain by their individual Rijksmuseum c
 | `ref-rijks-20095559.webp` | colonial-voc · 1729 · Zeeland VOC duit | [Rijksmuseum, object 20095559](https://id.rijksmuseum.nl/20095559) | Candidate matching; dated side |
 | `ref-rijks-20095580.webp` | colonial-voc · 1754 · Zeeland VOC duit | [Rijksmuseum, object 20095580](https://id.rijksmuseum.nl/20095580) | Candidate matching; dated side |
 | `ref-rijks-20095736.webp` | colonial-voc · 1746 · Utrecht VOC duit | [Rijksmuseum, object 20095736](https://id.rijksmuseum.nl/20095736) | Independent test; dated side |
+
+## v0.11 — revised currency-image permission gate
+
+The prior attribution list is retained for historical documentation. Under the project's conservative interpretation of the [1 April 2026 SARB policy](https://www.resbank.co.za/en/home/publications/publication-detail-pages/other-publications/2026/currency-image-policy), Union, Republic and historical gold-pound photographs are link-only pending clarification. Underlying photographer licences are independent from regulator permission. New externally linked specimen records and certified examples are listed in references.js and are not downloaded or included in the recognition index. No authorisation is implied. See CURRENCY-IMAGE-PERMISSIONS.md.

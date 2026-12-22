@@ -53,3 +53,20 @@ The original six Museum Victoria specimens were retained, plus three new indepen
 | ref-rijks-20095736.webp | colonial-voc:1746 | colonial-voc, union-farthing, union-5s | review; correct family listed |
 
 The expanded real-photo library makes candidate review more useful but is not validated for automatic exact attribution or grading. These are small, non-random museum images rather than representative phone photographs. All nine need manual confirmation.
+
+## v0.11 — current active library and geometric stress test (22 December 2026)
+
+The revised image-permission gate removes two historical gold holdouts from the publicly deployed test set, leaving seven independent reference specimens. These figures are not directly comparable to the nine-specimen v0.10 sample because the active library and sample differ. All remaining holdouts were kept outside the matching index.
+
+| Measure | Result |
+|---|---:|
+| Identical reference controls | 3/3 |
+| Correct family ranked first on dated side | 4/7 |
+| Correct family within top three dated-side suggestions | 5/7 |
+| Correct family in final review list | 5/7 |
+| Correct automatic full attribution | 0/7 |
+| Incorrect automatic full attribution | 0/7 |
+| Referred for manual review | 7/7 |
+| Correct family among top three on rotated/exposure stress variants | 7/14 |
+
+The additional 14 variants consist of two in-memory transforms of each of the seven withheld photos, using rotation, modest scale/offset, darker/brighter appearance or mild blur. They are **not independent new specimens or actual smartphone captures**, and no variant is stored in the site or reference index. They are visual-family tests, not date OCR or grading tests. Performance remains insufficient for unsupervised automatic valuation. The next goal is genuinely independent mobile photos for all major types, subject to rights and scope.

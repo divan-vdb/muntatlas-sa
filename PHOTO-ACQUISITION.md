@@ -14,3 +14,7 @@ Do not activate these entries in visual matching until both authentic sides are 
 | Union half crown | 1923 | [Museums Victoria](https://collections.museumsvictoria.com.au/items/67226) | Proof candidate; verify rights and use as held-out test |
 
 The queue above remains outstanding; v0.10 acquired a separate batch of 13 genuine public-domain Rijksmuseum specimen files (see IMAGE-CREDITS.md). Eight VOC references show one dated side only and are contextual rather than proof of Cape provenance. No external hotlinks or generated images enter the recognition library.
+
+## v0.11 — 27 new verified external references
+
+Added 23 Museums Victoria object records for missing denomination coverage and varying dates (half penny, threepence, sixpence, florin, half crown, sovereign and half sovereign), plus four professional PCGS references including proof examples. Records and year/finish labels are in references.js. Link-only: acquisition was not completed after the museum's image-download access check. The distinct specimen records are not visual matching assets or training images. Continue only after the currency-image scope and written permissions are established, and confirm the image licence on each actual downloaded side.

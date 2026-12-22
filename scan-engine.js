@@ -58,15 +58,27 @@ function evidenceKeys(text){
  if(/\bkrugerrand\b/.test(t)&&k.some(x=>x.endsWith("oz")))return k.filter(x=>x.endsWith("oz"));
  return k.some(x=>x.endsWith("r"))?k.filter(x=>!x.endsWith("oz")&&!x.endsWith("kg")):k;
 }
+function unionRulerWindow(text){
+ const t=cleanCoinText(text).replace(/\./g," ");
+ const rulers=[];
+ if(/\b(?:georgivs|georgius|george)\s+v\b/.test(t))rulers.push([1923,1936]);
+ if(/\b(?:georgivs|georgius|george)\s+vi\b/.test(t))rulers.push([1937,1952]);
+ if(/\belizabeth\s+ii\b/.test(t))rulers.push([1953,1960]);
+ return rulers;
+}
+function capeCrownDate(dates,keys,text){
+ // A date pair alone is not sufficient: require the five-shilling denomination and a SA legend.
+ return dates.length===2&&dates.includes(1652)&&dates.includes(1952)&&keys.length===1&&keys[0]==="5s"&&hasSouthAfricanLegend(text)?[1952]:dates;
+}
 function photoMatch(rows,readings,visual=[],master=null){
  const text=readings.map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
  const reliableText=readings.filter(r=>typeof r==="string"||r.confidence==null||r.confidence>=45).map(r=>typeof r==="string"?r:r.text||"").join(" \n ");
- const directDates=dateCandidates(reliableText),dates=directDates.length?directDates:[...new Set([...dateCandidates(text),...tentativeDates(text)])],keys=evidenceKeys(reliableText),terms=new Set(coinWords(reliableText));
+ const keys=evidenceKeys(reliableText),directDates=capeCrownDate(dateCandidates(reliableText),keys,reliableText),dates=directDates.length?directDates:[...new Set([...dateCandidates(text),...tentativeDates(text)])],terms=new Set(coinWords(reliableText)),rulers=unionRulerWindow(reliableText);
  const trustedVisual=visual.filter(v=>v.strong&&rows.some(c=>c.id===v.id)).sort((a,b)=>(b.score||0)-(a.score||0));
  const suggestedVisual=visual.filter(v=>!v.strong&&v.suggested&&rows.some(c=>c.id===v.id));
  const sides=new Map();
  for(const r of readings){if(typeof r!=="object"||r.side==null||r.confidence<40)continue;const side=sides.get(r.side)||[];side.push(r.text||"");sides.set(r.side,side)}
- const sideSets=[...sides.values()].map(parts=>({dates:dateCandidates(parts.join(" ")),keys:evidenceKeys(parts.join(" ")),sizes:denomKeys(parts.join(" ")).filter(k=>k.endsWith("oz")||k.endsWith("kg"))}));
+ const sideSets=[...sides.values()].map(parts=>({dates:capeCrownDate(dateCandidates(parts.join(" ")),keys,reliableText),keys:evidenceKeys(parts.join(" ")),sizes:denomKeys(parts.join(" ")).filter(k=>k.endsWith("oz")||k.endsWith("kg"))}));
  const conflict=(sets)=>sets.some((a,i)=>a.length&&sets.slice(i+1).some(b=>b.length&&!a.some(x=>b.includes(x))));
  const weightKey=k=>k.endsWith("oz")||k.endsWith("kg");
  const sideConflict=conflict(sideSets.map(x=>x.dates))||conflict(sideSets.map(x=>x.keys.filter(k=>!weightKey(k))))||conflict(sideSets.map(x=>x.sizes));
@@ -90,7 +102,8 @@ function photoMatch(rows,readings,visual=[],master=null){
  }).filter(Boolean).sort((a,b)=>b.score-a.score);
  const first=hits[0],second=hits[1],unique=first&&(!second||first.score-second.score>=3);
  const sa=hasSouthAfricanLegend(reliableText);
- const inconsistent=sideConflict||visualConflict||trustedVisual.some(v=>first&&(v.id!==first.coin.id||(v.year&&first.year&&v.year!==first.year)));
+ const rulerConflict=first?.coin.era==="union"&&first.year&&rulers.length>0&&rulers.some(([a,b])=>first.year<a||first.year>b);
+ const inconsistent=sideConflict||visualConflict||rulerConflict||trustedVisual.some(v=>first&&(v.id!==first.coin.id||(v.year&&first.year&&v.year!==first.year)));
  const dateCertain=first&&(directDates.length===1&&directDates[0]===first.year||trustedVisual.some(v=>v.id===first.coin.id&&v.year===first.year));
  const confirmed=!!(first&&unique&&first.year&&first.verified&&dateCertain&&!inconsistent&&keys.length<=1&&directDates.length<=1&&(first.visuallyMatched||(first.hasDenom&&(sa||first.coin.era==="zar"&&first.distinctive.some(w=>["kruger","zar","veldpond","burgers"].includes(w))||first.coin.id.startsWith("r5-")&&first.distinctive.length>0||first.coin.id.startsWith("kr-")&&first.distinctive.includes("krugerrand")))));
  // Unresolved visual candidates can still be helpful even if OCR excludes
@@ -106,4 +119,4 @@ function photoQuality(readings){
  const poor=valid.some(x=>x.sharpness<7||x.width<320||x.glare>0.35);
  return {label:poor?"Limited visible detail":"Detail available for inspection",note:poor?"Glare, low resolution or softness may hide wear. Retake in diffuse light.":"Surface details are visible enough for inspection, but lighting, strike quality and wear cannot be reliably separated by image sharpness.",grade:"",needsReview:true};
 }
-if(typeof module!=="undefined")module.exports={cleanCoinText,denomKeys,denominationKey,dateCandidates,hasSouthAfricanLegend,tentativeDates,photoMatch,photoQuality};
+if(typeof module!=="undefined")module.exports={cleanCoinText,denomKeys,denominationKey,dateCandidates,hasSouthAfricanLegend,tentativeDates,photoMatch,photoQuality,unionRulerWindow,capeCrownDate};
